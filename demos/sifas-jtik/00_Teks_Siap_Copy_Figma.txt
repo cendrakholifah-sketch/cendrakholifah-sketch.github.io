@@ -1,0 +1,146 @@
+# TEKS SIAP COPY KE FIGMA - SI-Fas JTIK (Sistem Informasi Peminjaman Fasilitas JTIK)
+Ganti [NIM] dan [Nama] sesuai identitas. Semua teks di bawah tinggal copy-paste ke Text Layer Figma.
+
+============================================================
+01 - NAVBAR (pakai di semua halaman)
+============================================================
+Logo: SI-Fas JTIK | Polsub
+Menu: Beranda | Fasilitas | Jadwal | Riwayat Saya | Bantuan
+Button: Masuk | [Ajukan Pinjaman]
+Note footer navbar: Jl. Brigjen Katamso No.37, Subang | info@polsub.ac.id
+
+============================================================
+02 - HERO BERANDA
+============================================================
+Badge kecil: Sistem Digital Pengganti Buku Log Fisik
+H1: Pinjam Lab, Kelas & Alat JTIK Tanpa Antre Buku Log
+Sub: Cek jadwal kosong Lab Komputer, Ruang Kelas, dan Peralatan Penunjang secara real-time. Ajukan peminjaman online, pantau status, dan terima kode booking otomatis.
+CTA1: [Cek Ketersediaan]
+CTA2: [Lihat Jadwal Hari Ini]
+Search bar: [Pilih Tanggal: 08 Okt 2026] [Kategori: Semua] [Cari]
+Statistik: 24 Lab & Kelas Terdaftar | 120+ Alat Penunjang | 98% Pengembalian Tepat Waktu | <5 mnt Verifikasi Admin
+
+============================================================
+03 - KATEGORI FASILITAS (3 Card)
+============================================================
+CARD 1:
+Judul: Laboratorium Komputer
+Isi: 8 Lab | Kap. 30-40 PC | AC + Proyektor
+Contoh: RPL-1, RPL-2, Jaringan, Multimedia
+Button: Lihat Lab >
+
+CARD 2:
+Judul: Ruang Kelas
+Isi: 12 Kelas | Kap. 40-60 Kursi | AC + Whiteboard
+Contoh: RK-01 s/d RK-06, Lt.1-2
+Button: Lihat Kelas >
+
+CARD 3:
+Judul: Peralatan Penunjang
+Isi: Proyektor, Kabel HDMI, Terminal Listrik, Speaker
+Sistem: Stok real-time + batas kembali H+1
+Button: Lihat Alat >
+
+============================================================
+04 - JADWAL HARI INI (Tabel/Card list - contoh isi 6 baris)
+============================================================
+Judul section: Jadwal & Ketersediaan Hari Ini - Rabu, 08 Okt 2026
+Filter: [Semua] [Lab] [Kelas] [Alat] | Status: Semua
+
+1. Lab Komputer RPL-2 | Lt.2 | 30 PC | Badge: TERSEDIA (hijau) | Slot: 09.00-12.00, 13.00-15.00 | [Pinjam]
+2. Lab Jaringan-1 | Lt.2 | 32 PC | Badge: SEDANG DIGUNAKAN (merah) s/d 12.00 oleh Himpunan TI | [Lihat]
+3. Ruang Kelas RK-03 | Lt.1 | 48 Kursi | Badge: TERSEDIA | Slot: 07.00-17.00 | [Pinjam]
+4. Ruang Kelas RK-01 | Lt.1 | 50 Kursi | Badge: SEDANG DIGUNAKAN - Kuliah Pagi | [Lihat]
+5. Proyektor Epson-07 | Stok: 3/5 | Badge: TERSEDIA | Kembali maks H+1 | [Pinjam]
+6. Lab Multimedia | Lt.3 | 25 PC Spek Editing | Badge: MAINTENANCE (abu) s/d 10 Okt - Ganti AC | [Disabled]
+
+Legend: Hijau=Tersedia | Merah=Dipakai | Abu=Maintenance
+
+============================================================
+05 - CARA KERJA (3 langkah)
+============================================================
+1. Cek Ketersediaan - Pilih tanggal & lihat status real-time. Tidak perlu ke ruang Admin.
+2. Isi Formulir - Pilih slot jam, alat tambahan, keperluan & penanggung jawab.
+3. Konfirmasi & Patuhi Tata Tertib - Setujui komitmen, simpan kode booking JTIK-2026-XXXX.
+
+============================================================
+06 - FORMULIR PEMINJAMAN (Fitur Inti - kanan)
+============================================================
+Judul form: Formulir Peminjaman
+Fasilitas: Lab Komputer RPL-2 [Ganti]
+Tanggal: [08 / 10 / 2026] (datepicker)
+Slot Jam (checkbox multi):
+[x] 09.00-10.30 [x] 10.30-12.00 [ ] 13.00-14.30 [ ] 14.30-16.00
+Note merah jika bentrok: Slot 07.00-09.00 Bentrok dengan Praktikum Pengganti - pilih slot lain.
+Peralatan Tambahan:
+[x] Proyektor Epson (1 unit) [ ] Kabel HDMI 10m [x] Terminal Listrik [ ] Speaker Portable
+Keperluan: Praktikum Pengganti Mata Kuliah Pemrograman Web - Kelas SI-3A (28 mhs)
+Penanggung Jawab: Rizky Pratama | NIM 20240012 | WA 0812-xxxx-xxxx
+Button: [Lanjut ke Konfirmasi] | [Reset]
+
+Detail kiri contoh:
+Lab Komputer RPL-2 | TERSEDIA
+Foto + Spek: 30 PC i5/8GB, AC 2 unit, Proyektor, Whiteboard, 40 Kursi
+Aturan: Maks 6 jam/hari, matikan PC+AC, dilarang makan-minum di area PC.
+
+============================================================
+07 - RIWAYAT SAYA (Tabel)
+============================================================
+Header: Kode | Fasilitas | Tanggal & Jam | Status | Aksi
+JTIK-2026-0142 | RPL-2 + Proyektor | 08 Okt, 09.00-12.00 | Diajukan (kuning) | [Batalkan]
+JTIK-2026-0139 | RK-03 | 06 Okt, 13.00-15.00 | Disetujui (biru) | [Lihat QR]
+JTIK-2026-0135 | Proyektor-07 | 03 Okt, 08.00-17.00 | Dipinjam (ungu) - kembali 04 Okt 17.00 | [Kembalikan]
+JTIK-2026-0128 | RK-01 | 29 Sep, 09.00-11.00 | Dikembalikan (hijau) | [Pinjam Lagi]
+JTIK-2026-0121 | Lab Jaringan | 25 Sep | Telat 1 hari (merah) | [Hubungi Admin]
+
+============================================================
+08 - MODAL KONFIRMASI
+============================================================
+Judul: Konfirmasi Peminjaman
+Ringkasan:
+Fasilitas: Lab Komputer RPL-2 (Lt.2)
+Tanggal: Rabu, 08 Okt 2026
+Jam: 09.00-12.00 (2 slot)
+Alat: Proyektor Epson x1, Terminal Listrik x1
+Keperluan: Praktikum Pengganti SI-3A
+PJ: Rizky Pratama (20240012)
+---
+Tata Tertib (checkbox wajib):
+[x] Saya setuju: 1. Menjaga kebersihan, 2. Mematikan PC/AC/proyektor setelah selesai, 3. Bertanggung jawab atas inventaris & mengganti jika rusak/hilang, 4. Mengembalikan tepat waktu.
+Button: [Batal] [Konfirmasi Pinjam]
+
+============================================================
+09 - MODAL SUKSES
+============================================================
+Icon: Checklist hijau besar
+Judul: Peminjaman Berhasil Diajukan!
+Kode Booking: JTIK-2026-0142
+Text: Tunjukkan kode ini ke Admin Fasilitas untuk verifikasi. Status dapat dipantau di Riwayat Saya.
+Button: [Lihat Riwayat] [Kembali ke Beranda]
+
+============================================================
+10 - DESIGN SYSTEM (untuk page 02)
+============================================================
+Warna:
+Primary #0B4EA2 (biru kampus), Secondary #0EA5A0 (toska), BG #F8FAFC, Text #0F172A, Muted #64748B
+Success #16A34A, Warning #F59E0B, Danger #DC2626, Overlay rgba(0,0,0,0.5)
+Font: Plus Jakarta Sans / Inter
+H1 48/Bold, H2 32/Bold, H3 20/Semibold, Body 16/Regular, Small 14, Button 16/Semibold
+Radius: Card 16px, Button 12px, Badge 999px
+Shadow: Card 0 4px 16px rgba(0,0,0,0.08)
+
+============================================================
+11 - USER FLOW (teks tiap node)
+============================================================
+Start: Mahasiswa buka Beranda
+> Pilih Tanggal + Kategori
+> Lihat Status: Tersedia? Ya > Detail > Isi Form > Cek Bentrok? Bentrok > Ganti Slot > Konfirmasi + Centang Tata Tertib > Simpan > Sukses + Kode JTIK-xxxx > Riwayat
+> Cabang Tidak: Dipakai > Lihat siapa/sampai kapan > Pilih lain. Maintenance > Tombol Pinjam mati.
+End: Admin verifikasi + catat kembali digital.
+
+============================================================
+FOOTER
+============================================================
+SI-Fas JTIK - Jurusan Teknologi Informasi dan Komputer, Politeknik Negeri Subang
+Bantuan: ruang Admin Lt.1 | admin-fas@ Polsub.ac.id | Jam 08.00-16.00
+Copyright 2026 - UTS Praktek PAM [NIM] [Nama]
