@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SI Pernikahan - Sistem Informasi Pengurusan & Pencatatan Nikah</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printDocumentArea, #printDocumentArea * { visibility: visible; }
+            #printDocumentArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff;
+                padding: 24px;
+                z-index: 9999;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-700 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. HALAMAN LOGIN SISTEM (AuthController)                              -->
+    <!-- ===================================================================== -->
+    <div id="loginView" class="min-h-screen bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-5xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-emerald-800/30">
+            
+            <!-- Left Panel: Informasi Sistem & Alur Aktor -->
+            <div class="lg:col-span-5 bg-gradient-to-b from-emerald-900 to-emerald-950 p-8 sm:p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg">
+                            <div class="w-full h-full bg-emerald-950 rounded-[14px] flex items-center justify-center">
+                                <i data-lucide="heart-handshake" class="w-6 h-6 text-amber-400"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="font-heading font-extrabold text-2xl tracking-tight">SI PERNIKAHAN</span>
+                            <p class="text-xs text-emerald-200">Desa Karanganyar • KUA Kec. Subang</p>
+                        </div>
+                    </div>
+
+                    <h2 class="font-heading font-bold text-xl leading-snug text-white mb-3">
+                        Sistem Informasi Pelayanan & Pencatatan Pernikahan Terpadu
+                    </h2>
+                    <p class="text-xs text-emerald-100/80 leading-relaxed mb-6">
+                        Implementasi digital alur pelayanan nikah dari tingkat Desa hingga Kantor Urusan Agama (KUA) sesuai standar operasional prosedur.
+                    </p>
+
+                    <!-- Alur Status Step-by-Step -->
+                    <div class="space-y-2.5 bg-emerald-950/60 p-4 rounded-2xl border border-emerald-800/70">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2">Alur Proses End-to-End</p>
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center">1</span>
+                            <span><strong>Warga:</strong> Ajukan Nikah & Unggah Berkas</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center">2</span>
+                            <span><strong>Amil:</strong> Verifikasi Berkas / Minta Perbaikan</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center">3</span>
+                            <span><strong>Pegawai Desa:</strong> Buat Draft Surat Pengantar</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span class="w-5 h-5 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center">4</span>
+                            <span><strong>Kepala Desa:</strong> Sahkan Surat Pengantar</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span class="w-5 h-5 rounded-full bg-amber-500 text-emerald-950 font-bold text-[10px] flex items-center justify-center">5</span>
+                            <span><strong>KUA:</strong> Daftar, Jadwalkan & Cetak Bukti</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-8 pt-4 border-t border-emerald-800/70 flex items-center justify-between text-[11px] text-emerald-300">
+                    <span>APSI • Politeknik Negeri Subang</span>
+                    <button onclick="resetAllSystemData()" class="underline hover:text-amber-300 transition-colors">Reset Data Awal</button>
+                </div>
+
+                <!-- Decorative Circle -->
+                <div class="absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
+            </div>
+
+            <!-- Right Panel: Form Login & Quick Demo Login -->
+            <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center bg-white">
+                <div class="mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs mb-2">Portal Autentikasi Pengguna</span>
+                    <h1 class="font-heading font-extrabold text-2xl text-slate-900">Masuk ke Sistem</h1>
+                    <p class="text-xs text-slate-500 mt-1">Gunakan kredensial akun atau pilih 1-Klik Quick Login berdasarkan peran aktor di bawah.</p>
+                </div>
+
+                <!-- Alert Error Box -->
+                <div id="loginErrorAlert" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+                    <span id="loginErrorText">Username dan password wajib diisi</span>
+                </div>
+
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="loginUsername" placeholder="Masukkan username (contoh: warga, amil, kua)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="loginPassword" placeholder="Masukkan password (default: 123)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow-md shadow-emerald-700/20 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Login Sistem</span>
+                    </button>
+                </form>
+
+                <!-- 1-Klik Quick Login 5 Aktor -->
+                <div class="mt-7 pt-6 border-t border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-700">1-Klik Quick Demo Login (5 Aktor):</span>
+                        <span class="text-[11px] text-slate-400">Password semua akun: 123</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="quickLogin('warga')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70 text-left transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-800">Warga</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600"></i>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Ajukan & Cetak Bukti</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('amil')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70 text-left transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-800">Amil</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600"></i>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Verifikasi Berkas</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('pegawai_desa')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70 text-left transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-800">Pegawai Desa</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600"></i>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Surat Pengantar & Laporan</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('kepala_desa')" class="p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70 text-left transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-800">Kepala Desa</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600"></i>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Pengesahan Surat</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('kua')" class="sm:col-span-2 p-2.5 rounded-xl border border-amber-300 bg-amber-50/50 hover:bg-amber-100/70 text-left transition-all group">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-900">Petugas KUA</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-800 text-amber-300">KUA Subang</span>
+                            </div>
+                            <p class="text-[10px] text-slate-600 mt-0.5">Pendaftaran Nikah, Penjadwalan & Pencetakan</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN WORKSPACE (SETELAH LOGIN BERHASIL)                            -->
+    <!-- ===================================================================== -->
+    <div id="appWorkspace" class="hidden flex h-screen overflow-hidden">
+        
+        <!-- Mobile Sidebar Overlay -->
+        <div id="mobileOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+        <!-- SIDEBAR -->
+        <aside id="appSidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-gradient-to-b from-emerald-950 via-emerald-900 to-emerald-950 text-white transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-300 flex flex-col border-r border-emerald-800/70 shadow-xl">
+            <!-- Brand -->
+            <div class="p-6 border-b border-emerald-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-md">
+                        <div class="w-full h-full bg-emerald-950 rounded-[10px] flex items-center justify-center">
+                            <i data-lucide="heart-handshake" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-heading font-extrabold text-lg tracking-tight block leading-none">SI PERNIKAHAN</span>
+                        <span class="text-[11px] text-amber-300 font-medium mt-1 block" id="sidebarRoleLabel">Aktor Sistem</span>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-emerald-200 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Role Switcher Quick Bar (Mempermudah Pengujian Sequence Antar Aktor) -->
+            <div class="mx-4 mt-4 p-3 rounded-xl bg-emerald-900/70 border border-emerald-700/60">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">Ganti Peran Aktor (Simulasi)</label>
+                <select id="quickRoleSwitcher" onchange="switchRoleDirectly(this.value)" class="w-full bg-emerald-950 text-white text-xs rounded-lg px-2.5 py-2 border border-emerald-700 focus:outline-none focus:border-amber-400">
+                    <option value="Warga">Warga (Pemohon Nikah)</option>
+                    <option value="Amil">Amil (Verifikator Berkas)</option>
+                    <option value="Pegawai Desa">Pegawai Desa (Surat & Laporan)</option>
+                    <option value="Kepala Desa">Kepala Desa (Pengesahan)</option>
+                    <option value="KUA">KUA (Pendaftaran & Jadwal)</option>
+                </select>
+            </div>
+
+            <!-- Dynamic Role Navigation Menu -->
+            <nav id="sidebarNavMenu" class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+                <!-- Populated dynamically based on active Role -->
+            </nav>
+
+            <!-- Bottom Actions: Reset & Logout -->
+            <div class="p-4 border-t border-emerald-800/80 space-y-2">
+                <button onclick="resetAllSystemData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-emerald-200 hover:text-white bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-700/50 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Reset Data Simulasi</span>
+                </button>
+                <button onclick="openLogoutModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-200 hover:text-white bg-rose-950/60 hover:bg-rose-800 border border-rose-800/60 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Logout Sistem</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            
+            <!-- TOP HEADER -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 z-20">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h1 id="headerPageTitle" class="font-heading font-bold text-lg sm:text-xl text-slate-900">Dashboard Sistem</h1>
+                        <p id="headerSubtitle" class="text-xs text-slate-500 hidden sm:block">Sistem Informasi Pernikahan Desa Karanganyar & KUA Kec. Subang</p>
+                    </div>
+                </div>
+
+                <!-- Right Header: Notifikasi & Profil -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <!-- Notification Bell -->
+                    <div class="relative">
+                        <button onclick="toggleNotifPanel()" class="relative p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 px-1.5 py-0.5 text-[10px] font-bold bg-rose-600 text-white rounded-full">0</span>
+                        </button>
+
+                        <!-- Notification Dropdown -->
+                        <div id="notifPanel" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 py-3 z-50">
+                            <div class="px-4 pb-2.5 border-b border-slate-100 flex items-center justify-between">
+                                <span class="font-heading font-bold text-sm text-slate-800">Notifikasi (<span id="notifRoleTarget">Aktor</span>)</span>
+                                <button onclick="markAllNotifRead()" class="text-xs font-semibold text-emerald-700 hover:underline">Tandai Dibaca</button>
+                            </div>
+                            <div id="notifItemsList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 px-2">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Profile Info -->
+                    <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
+                        <div class="text-right hidden sm:block">
+                            <p id="headerUserName" class="text-xs font-bold text-slate-900">Nama Pengguna</p>
+                            <span id="headerUserRoleBadge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Role</span>
+                        </div>
+                        <div id="headerUserAvatar" class="w-10 h-10 rounded-xl bg-emerald-800 text-amber-300 font-heading font-bold text-sm flex items-center justify-center shadow-sm">
+                            US
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC VIEWPORT -->
+            <main id="mainContentContainer" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+                <!-- Content rendered dynamically by active view -->
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KONFIRMASI LOGOUT (Sequence Diagram: Logout Sistem)             -->
+    <!-- ===================================================================== -->
+    <div id="logoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="log-out" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-heading font-bold text-lg text-slate-900">Konfirmasi Logout Sistem</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Apakah Anda yakin ingin keluar dari sesi saat ini dan kembali ke halaman login?</p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button onclick="confirmLogout(false)" class="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition-colors">
+                    Tidak (Tetap di Sini)
+                </button>
+                <button onclick="confirmLogout(true)" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KONFIRMASI UMUM (Pengesahan Kades / Aksi Penting)               -->
+    <!-- ===================================================================== -->
+    <div id="confirmActionModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirmModalTitle" class="font-heading font-bold text-base text-slate-900">Konfirmasi Pengesahan</h3>
+                    <p id="confirmModalMessage" class="text-xs text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin ingin mengesahkan surat pengantar nikah ini?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button id="confirmModalNoBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">Tidak</button>
+                <button id="confirmModalYesBtn" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm">Ya, Sahkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL PRATINJAU & CETAK DOKUMEN (PencetakanController & Laporan)      -->
+    <!-- ===================================================================== -->
+    <div id="printPreviewModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-8">
+            <!-- Toolbar -->
+            <div class="bg-slate-900 px-6 py-3.5 text-white flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-check-2" class="w-4 h-4 text-amber-400"></i>
+                    <span id="printToolbarTitle" class="font-heading font-bold text-sm">Pratinjau Dokumen Resmi</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="executePrintDocument(false)" class="px-3 py-1.5 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-semibold" title="Simulasi alur alt [pencetakan gagal] pada Sequence Diagram">
+                        Simulasi Gagal Cetak
+                    </button>
+                    <button onclick="executePrintDocument(true)" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Cetak / Unduh PDF</span>
+                    </button>
+                    <button onclick="closePrintPreviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Gagal Cetak (Sequence Diagram alt: [pencetakan gagal]) -->
+            <div id="printErrorBanner" class="hidden bg-rose-50 border-b border-rose-200 px-6 py-3 text-rose-800 text-xs flex items-center justify-between no-print">
+                <div class="flex items-center gap-2 font-semibold">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i>
+                    <span>Dokumen gagal dicetak. Silakan periksa koneksi printer atau klik Coba Lagi / Unduh PDF.</span>
+                </div>
+                <button onclick="executePrintDocument(true)" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px]">Coba Lagi / Unduh PDF</button>
+            </div>
+
+            <!-- Printable Document Paper -->
+            <div id="printDocumentArea" class="p-8 sm:p-10 text-slate-900 bg-white">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ARCHITECTURE (CONTROLLERS, ENTITIES & SEQUENCE LOGIC)      -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // A. ENTITAS DATA & INITIAL STATE (SESUAI LAPORAN APSI KELOMPOK 3)
+        // =====================================================================
+        const STORAGE_KEY = 'si_pernikahan_apsi_k3_v1';
+
+        const defaultAccounts = [
+            { username: 'warga', password: '123', role: 'Warga', nama: 'Galih Pratama Nugraha', jabatan: 'Masyarakat / Pemohon Nikah' },
+            { username: 'amil', password: '123', role: 'Amil', nama: 'Ust. Deden Hidayatulloh', jabatan: 'Amil Desa Karanganyar' },
+            { username: 'pegawai_desa', password: '123', role: 'Pegawai Desa', nama: 'Rina Marlina, S.AP.', jabatan: 'Kaur Pelayanan Desa Karanganyar' },
+            { username: 'kepala_desa', password: '123', role: 'Kepala Desa', nama: 'H. Tatang Suryana', jabatan: 'Kepala Desa Karanganyar' },
+            { username: 'kua', password: '123', role: 'KUA', nama: 'H. Ahmad Fauzi, S.Ag.', jabatan: 'Penghulu / Kepala KUA Kec. Subang' }
+        ];
+
+        const initialDatabase = {
+            akun: defaultAccounts,
+            // Entitas: Pengajuan, SuratPengantar, Pendaftaran, Jadwal digabung secara relasional lewat idPengajuan
+            pengajuan: [
+                {
+                    id: 'PGJ-2026-001',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-11-12',
+                    pria: { nik: '3213011405980002', nama: 'Galih Pratama Nugraha', ttl: 'Subang, 14 Mei 1998', status: 'Jejaka', alamat: 'Dusun Krajan RT 02/01 Desa Karanganyar' },
+                    wanita: { nik: '3213015208990004', nama: 'Ratna Dewi Kusuma', ttl: 'Subang, 12 Agustus 1999', status: 'Perawan', alamat: 'Dusun Sukamaju RT 05/02 Desa Karanganyar' },
+                    wali: { nama: 'Drs. Asep Saepudin', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-11-28',
+                    rencanaWaktu: '09:00',
+                    rencanaTempat: 'Masjid Agung Al-Musabaqah Subang',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_galih_ratna.pdf', ukuran: '840 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_keluarga.pdf', ukuran: '1.1 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_kelahiran.pdf', ukuran: '920 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'pas_foto_biru.jpg', ukuran: '650 KB', valid: true }
+                    ],
+                    status: 'Menunggu Verifikasi',
+                    catatanAmil: '',
+                    namaAmil: '',
+                    waktuVerifikasi: ''
+                },
+                {
+                    id: 'PGJ-2026-002',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-11-10',
+                    pria: { nik: '3213042103970001', nama: 'Rendi Setiawan', ttl: 'Purwakarta, 21 Maret 1997', status: 'Jejaka', alamat: 'Jl. Otista No. 45 Subang' },
+                    wanita: { nik: '3213016511000003', nama: 'Fitriani Nurul Hasanah', ttl: 'Subang, 25 November 2000', status: 'Perawan', alamat: 'Desa Karanganyar RT 03/02' },
+                    wali: { nama: 'Komarudin', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-11-25',
+                    rencanaWaktu: '10:00',
+                    rencanaTempat: 'Balai Nikah KUA Kec. Subang',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_rendi.jpg', ukuran: '780 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_buram.jpg', ukuran: '1.4 MB', valid: false },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_fitri.pdf', ukuran: '910 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'foto_rendi.png', ukuran: '520 KB', valid: true }
+                    ],
+                    status: 'Perlu Perbaikan',
+                    catatanAmil: 'Scan Kartu Keluarga (KK) calon istri terlihat buram dan nomor KK tidak terbaca. Mohon unggah ulang file PDF/JPG yang jelas.',
+                    namaAmil: 'Ust. Deden Hidayatulloh',
+                    waktuVerifikasi: '2026-11-11 09:40'
+                },
+                {
+                    id: 'PGJ-2026-003',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-11-08',
+                    pria: { nik: '3273051109960005', nama: 'Muhammad Ilham Fauzan', ttl: 'Bandung, 11 September 1996', status: 'Jejaka', alamat: 'Perumnas Blok B Subang' },
+                    wanita: { nik: '3213014804990001', nama: 'Nadia Putri Ramadhani', ttl: 'Subang, 08 April 1999', status: 'Perawan', alamat: 'Desa Karanganyar RT 01/01' },
+                    wali: { nama: 'H. Dedi Mulyadi', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-11-22',
+                    rencanaWaktu: '08:30',
+                    rencanaTempat: 'Gedung Graha Sofia Subang',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_ilham_nadia.pdf', ukuran: '950 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_ilham_nadia.pdf', ukuran: '1.2 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_ilham_nadia.pdf', ukuran: '880 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'foto_ilham_nadia.jpg', ukuran: '710 KB', valid: true }
+                    ],
+                    status: 'Terverifikasi',
+                    catatanAmil: 'Seluruh berkas asli dan salinan telah diperiksa lengkap dan sesuai.',
+                    namaAmil: 'Ust. Deden Hidayatulloh',
+                    waktuVerifikasi: '2026-11-09 11:15'
+                },
+                {
+                    id: 'PGJ-2026-004',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-11-05',
+                    pria: { nik: '3213080402950002', nama: 'Asep Kurniawan', ttl: 'Subang, 04 Februari 1995', status: 'Jejaka', alamat: 'Kp. Babakan Bandung Subang' },
+                    wanita: { nik: '3213015907980006', nama: 'Siti Aminah', ttl: 'Indramayu, 19 Juli 1998', status: 'Perawan', alamat: 'Desa Karanganyar RT 04/03' },
+                    wali: { nama: 'Kastam', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-11-20',
+                    rencanaWaktu: '10:30',
+                    rencanaTempat: 'Balai Nikah KUA Kec. Subang',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_asep_siti.pdf', ukuran: '890 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_asep_siti.pdf', ukuran: '1.0 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_asep_siti.pdf', ukuran: '940 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'foto_asep_siti.jpg', ukuran: '620 KB', valid: true }
+                    ],
+                    status: 'Menunggu Pengesahan',
+                    catatanAmil: 'Berkas lengkap.',
+                    namaAmil: 'Ust. Deden Hidayatulloh',
+                    waktuVerifikasi: '2026-11-06 10:00'
+                },
+                {
+                    id: 'PGJ-2026-005',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-11-02',
+                    pria: { nik: '3204091812960003', nama: 'Rizky Ramadhan Hidayat', ttl: 'Cimahi, 18 Desember 1996', status: 'Jejaka', alamat: 'Jl. Ahmad Yani No. 12 Subang' },
+                    wanita: { nik: '3213014403980002', nama: 'Anisa Nurul Fadilah', ttl: 'Subang, 04 Maret 1998', status: 'Perawan', alamat: 'Desa Karanganyar RT 02/02' },
+                    wali: { nama: 'H. Yusuf Mansyur', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-11-18',
+                    rencanaWaktu: '09:00',
+                    rencanaTempat: 'Aula Hotel Betha Subang',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_rizky_anisa.pdf', ukuran: '910 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_rizky_anisa.pdf', ukuran: '1.1 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_rizky_anisa.pdf', ukuran: '870 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'foto_rizky_anisa.jpg', ukuran: '590 KB', valid: true }
+                    ],
+                    status: 'Disahkan',
+                    catatanAmil: 'Lengkap & valid.',
+                    namaAmil: 'Ust. Deden Hidayatulloh',
+                    waktuVerifikasi: '2026-11-03 14:20'
+                },
+                {
+                    id: 'PGJ-2026-006',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-10-20',
+                    pria: { nik: '3213010906990001', nama: 'Dani Ramdani', ttl: 'Subang, 09 Juni 1999', status: 'Jejaka', alamat: 'Desa Karanganyar RT 06/01' },
+                    wanita: { nik: '3213016101010002', nama: 'Wulan Sari', ttl: 'Subang, 21 Januari 2001', status: 'Perawan', alamat: 'Desa Karanganyar RT 07/02' },
+                    wali: { nama: 'Suherman', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-11-15',
+                    rencanaWaktu: '08:00',
+                    rencanaTempat: 'Balai Nikah KUA Kec. Subang',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_dani_wulan.pdf', ukuran: '880 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_dani_wulan.pdf', ukuran: '1.0 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_dani_wulan.pdf', ukuran: '910 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'foto_dani_wulan.jpg', ukuran: '610 KB', valid: true }
+                    ],
+                    status: 'Terdaftar',
+                    catatanAmil: 'Berkas lengkap.',
+                    namaAmil: 'Ust. Deden Hidayatulloh',
+                    waktuVerifikasi: '2026-10-21 09:00'
+                },
+                {
+                    id: 'PGJ-2026-007',
+                    pemohonUsername: 'warga',
+                    tglPengajuan: '2026-10-15',
+                    pria: { nik: '3213011508950004', nama: 'Fajar Siddiq Al-Farizi', ttl: 'Subang, 15 Agustus 1995', status: 'Jejaka', alamat: 'Jl. Kapten Hanafiah Subang' },
+                    wanita: { nik: '3213014912970003', nama: 'Shofia Az-Zahra', ttl: 'Sumedang, 09 Desember 1997', status: 'Perawan', alamat: 'Desa Karanganyar RT 03/01' },
+                    wali: { nama: 'Ust. Abdul Somad', hubungan: 'Ayah Kandung' },
+                    rencanaTanggal: '2026-10-28',
+                    rencanaWaktu: '09:30',
+                    rencanaTempat: 'Masjid Al-Ikhlas Karanganyar',
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: 'ktp_fajar_shofia.pdf', ukuran: '870 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: 'kk_fajar_shofia.pdf', ukuran: '1.1 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: 'akta_fajar_shofia.pdf', ukuran: '900 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: 'foto_fajar_shofia.jpg', ukuran: '640 KB', valid: true }
+                    ],
+                    status: 'Terdaftar',
+                    catatanAmil: 'Berkas lengkap.',
+                    namaAmil: 'Ust. Deden Hidayatulloh',
+                    waktuVerifikasi: '2026-10-16 10:15'
+                }
+            ],
+            suratPengantar: [
+                {
+                    idSurat: 'SRT-004',
+                    idPengajuan: 'PGJ-2026-004',
+                    nomorSurat: '474.2/04/DS-KRA/XI/2026',
+                    tanggalSurat: '2026-11-07',
+                    keteranganTambahan: 'Kedua calon mempelai berstatus belum pernah menikah dan tidak ada halangan syar’i maupun peraturan perundang-undangan.',
+                    statusPengesahan: 'Menunggu Pengesahan',
+                    catatanRevisi: '',
+                    namaKepalaDesa: '',
+                    waktuPengesahan: ''
+                },
+                {
+                    idSurat: 'SRT-005',
+                    idPengajuan: 'PGJ-2026-005',
+                    nomorSurat: '474.2/05/DS-KRA/XI/2026',
+                    tanggalSurat: '2026-11-04',
+                    keteranganTambahan: 'Surat Pengantar Nikah (Model N1-N4) telah diperiksa sesuai data kependudukan Desa Karanganyar.',
+                    statusPengesahan: 'Disahkan',
+                    catatanRevisi: '',
+                    namaKepalaDesa: 'H. Tatang Suryana',
+                    waktuPengesahan: '2026-11-04 15:10'
+                },
+                {
+                    idSurat: 'SRT-006',
+                    idPengajuan: 'PGJ-2026-006',
+                    nomorSurat: '474.2/06/DS-KRA/X/2026',
+                    tanggalSurat: '2026-10-22',
+                    keteranganTambahan: 'Surat Pengantar Nikah resmi untuk pendaftaran ke KUA Kecamatan Subang.',
+                    statusPengesahan: 'Disahkan',
+                    catatanRevisi: '',
+                    namaKepalaDesa: 'H. Tatang Suryana',
+                    waktuPengesahan: '2026-10-23 09:30'
+                },
+                {
+                    idSurat: 'SRT-007',
+                    idPengajuan: 'PGJ-2026-007',
+                    nomorSurat: '474.2/07/DS-KRA/X/2026',
+                    tanggalSurat: '2026-10-17',
+                    keteranganTambahan: 'Surat Pengantar Nikah resmi untuk pendaftaran ke KUA Kecamatan Subang.',
+                    statusPengesahan: 'Disahkan',
+                    catatanRevisi: '',
+                    namaKepalaDesa: 'H. Tatang Suryana',
+                    waktuPengesahan: '2026-10-18 11:00'
+                }
+            ],
+            pendaftaran: [
+                {
+                    noPendaftaran: 'KUA-SBG-2026-088',
+                    idPengajuan: 'PGJ-2026-006',
+                    tglDaftar: '2026-10-25',
+                    status: 'Terdaftar'
+                },
+                {
+                    noPendaftaran: 'KUA-SBG-2026-089',
+                    idPengajuan: 'PGJ-2026-007',
+                    tglDaftar: '2026-10-20',
+                    status: 'Terdaftar'
+                }
+            ],
+            jadwal: [
+                {
+                    idJadwal: 'JDW-001',
+                    idPengajuan: 'PGJ-2026-006',
+                    noPendaftaran: 'KUA-SBG-2026-088',
+                    tanggal: '2026-11-15',
+                    waktu: '08:00',
+                    tempat: 'Balai Nikah KUA Kec. Subang',
+                    penghulu: 'H. Ahmad Fauzi, S.Ag.'
+                },
+                {
+                    idJadwal: 'JDW-002',
+                    idPengajuan: 'PGJ-2026-007',
+                    noPendaftaran: 'KUA-SBG-2026-089',
+                    tanggal: '2026-10-28',
+                    waktu: '09:30',
+                    tempat: 'Masjid Al-Ikhlas Karanganyar',
+                    penghulu: 'Cecep Supriatna, M.Ag.'
+                }
+            ],
+            notifikasi: [
+                { id: 'NTF-1', tujuanRole: 'Amil', pesan: 'Pengajuan baru PGJ-2026-001 (Galih & Ratna) menunggu verifikasi berkas.', waktu: '2026-11-12 08:30', dibaca: false },
+                { id: 'NTF-2', tujuanRole: 'Warga', pesan: 'Berkas pengajuan PGJ-2026-002 memerlukan perbaikan pada Kartu Keluarga.', waktu: '2026-11-11 09:40', dibaca: false },
+                { id: 'NTF-3', tujuanRole: 'Pegawai Desa', pesan: 'Pengajuan PGJ-2026-003 telah diverifikasi Amil. Silakan buat Draft Surat Pengantar.', waktu: '2026-11-09 11:15', dibaca: false },
+                { id: 'NTF-4', tujuanRole: 'Kepala Desa', pesan: 'Draft Surat Pengantar 474.2/04/DS-KRA/XI/2026 menunggu pengesahan Anda.', waktu: '2026-11-07 13:20', dibaca: false },
+                { id: 'NTF-5', tujuanRole: 'KUA', pesan: 'Surat Pengantar untuk PGJ-2026-005 (Rizky & Anisa) telah disahkan Kepala Desa.', waktu: '2026-11-04 15:10', dibaca: false }
+            ],
+            logCetak: [
+                { idLog: 'LOG-001', jenisDokumen: 'Bukti Pendaftaran Nikah', noPendaftaran: 'KUA-SBG-2026-089', waktuCetak: '2026-10-20 14:05', pencetak: 'H. Ahmad Fauzi, S.Ag. (KUA)' }
+            ]
+        };
+
+        let db = null;
+        let currentSession = null;
+        let activeSubView = '';
+        let currentPrintContext = null;
+
+        // =====================================================================
+        // B. DATABASE HELPER & NOTIFICATION ENGINE
+        // =====================================================================
+        function initDB() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                db = JSON.parse(raw);
+            } else {
+                db = JSON.parse(JSON.stringify(initialDatabase));
+                saveDB();
+            }
+        }
+
+        function saveDB() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        }
+
+        function resetAllSystemData() {
+            localStorage.removeItem(STORAGE_KEY);
+            initDB();
+            showToast('Seluruh data simulasi telah direset ke kondisi awal.', 'info');
+            if (currentSession) {
+                renderWorkspace();
+            }
+        }
+
+        function kirimNotifikasi(tujuanRole, pesan) {
+            const now = new Date();
+            const waktu = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+            db.notifikasi.unshift({
+                id: 'NTF-' + Date.now(),
+                tujuanRole,
+                pesan,
+                waktu,
+                dibaca: false
+            });
+            saveDB();
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-700 text-white border-rose-500',
+                warning: 'bg-amber-600 text-white border-amber-400',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                error: 'x-circle',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl shadow-xl border ${styles[type] || styles.success} transition-all duration-300 translate-y-4 opacity-0`;
+            el.innerHTML = `
+                <i data-lucide="${icons[type] || 'check-circle-2'}" class="w-5 h-5 text-amber-300 flex-shrink-0"></i>
+                <span class="text-xs sm:text-sm font-medium leading-snug">${msg}</span>
+            `;
+            container.appendChild(el);
+            lucide.createIcons();
+            requestAnimationFrame(() => el.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3800);
+        }
+
+        // =====================================================================
+        // C. AUTH CONTROLLER (Sequence: Login Sistem & Logout Sistem)
+        // =====================================================================
+        const AuthController = {
+            login(username, password) {
+                const errBox = document.getElementById('loginErrorAlert');
+                const errText = document.getElementById('loginErrorText');
+
+                // alt [username/password kosong]
+                if (!username.trim() || !password.trim()) {
+                    errText.textContent = 'Username dan password wajib diisi';
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+
+                // getAkun(username) & validasiKredensial()
+                const akun = db.akun.find(a => a.username.toLowerCase() === username.trim().toLowerCase() && a.password === password);
+                if (!akun) {
+                    // alt [kredensial salah]
+                    errText.textContent = 'Username atau password salah';
+                    errBox.classList.remove('hidden');
+                    return;
+                }
+
+                // alt [kredensial benar]
+                errBox.classList.add('hidden');
+                currentSession = akun;
+                sessionStorage.setItem('si_nikah_session', JSON.stringify(akun));
+                this.showDashboardByRole(akun);
+                showToast(`Selamat datang, ${akun.nama} (${akun.role})`);
+            },
+
+            showDashboardByRole(akun) {
+                document.getElementById('loginView').classList.add('hidden');
+                document.getElementById('appWorkspace').classList.remove('hidden');
+                
+                document.getElementById('sidebarRoleLabel').textContent = `Aktor: ${akun.role}`;
+                document.getElementById('quickRoleSwitcher').value = akun.role;
+                document.getElementById('headerUserName').textContent = akun.nama;
+                document.getElementById('headerUserRoleBadge').textContent = akun.role;
+                document.getElementById('headerUserAvatar').textContent = akun.nama.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+
+                // Set default landing subview per actor
+                const defaultViews = {
+                    'Warga': 'warga_status',
+                    'Amil': 'amil_verifikasi',
+                    'Pegawai Desa': 'desa_surat',
+                    'Kepala Desa': 'kades_pengesahan',
+                    'KUA': 'kua_pendaftaran'
+                };
+                activeSubView = defaultViews[akun.role];
+                renderWorkspace();
+            },
+
+            logout() {
+                // hapusSesi()
+                currentSession = null;
+                sessionStorage.removeItem('si_nikah_session');
+                document.getElementById('appWorkspace').classList.add('hidden');
+                document.getElementById('loginView').classList.remove('hidden');
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                showToast('Anda telah keluar dari sistem (Sesi dihapus).', 'info');
+            }
+        };
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUsername').value;
+            const p = document.getElementById('loginPassword').value;
+            AuthController.login(u, p);
+        }
+
+        function quickLogin(username) {
+            const akun = db.akun.find(a => a.username === username);
+            if (akun) {
+                AuthController.login(akun.username, akun.password);
+            }
+        }
+
+        function switchRoleDirectly(roleName) {
+            const akun = db.akun.find(a => a.role === roleName);
+            if (akun) {
+                currentSession = akun;
+                sessionStorage.setItem('si_nikah_session', JSON.stringify(akun));
+                AuthController.showDashboardByRole(akun);
+                showToast(`Beralih peran simulasi ke: ${akun.role}`, 'info');
+            }
+        }
+
+        function openLogoutModal() {
+            document.getElementById('logoutModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function confirmLogout(isYes) {
+            document.getElementById('logoutModal').classList.add('hidden');
+            if (isYes) {
+                AuthController.logout();
+            }
+            // Jika Tidak: tetap di halaman, sesi dipertahankan
+        }
+
+        // =====================================================================
+        // D. NAVIGATION & ROLE MENU CONFIGURATION
+        // =====================================================================
+        const roleMenus = {
+            'Warga': [
+                { id: 'warga_status', label: 'Status & Perbaikan Berkas', icon: 'folder-kanban' },
+                { id: 'warga_ajukan', label: 'Mengajukan Pernikahan', icon: 'file-plus-2' },
+                { id: 'warga_cetak', label: 'Cetak Bukti & Jadwal Nikah', icon: 'printer' }
+            ],
+            'Amil': [
+                { id: 'amil_verifikasi', label: 'Verifikasi Kelengkapan Berkas', icon: 'check-square' },
+                { id: 'amil_riwayat', label: 'Riwayat Pemeriksaan Berkas', icon: 'history' }
+            ],
+            'Pegawai Desa': [
+                { id: 'desa_surat', label: 'Pembuatan Draft Surat Pengantar', icon: 'file-signature' },
+                { id: 'desa_laporan', label: 'Pembuatan Laporan Pernikahan', icon: 'bar-chart-3' }
+            ],
+            'Kepala Desa': [
+                { id: 'kades_pengesahan', label: 'Pengesahan Surat Pengantar', icon: 'stamp' },
+                { id: 'kades_riwayat', label: 'Arsip Surat Disahkan', icon: 'archive' }
+            ],
+            'KUA': [
+                { id: 'kua_pendaftaran', label: 'Pendaftaran & Penjadwalan Nikah', icon: 'calendar-plus' },
+                { id: 'kua_cetak', label: 'Pencetakan Bukti & Jadwal', icon: 'printer' }
+            ]
+        };
+
+        function renderWorkspace() {
+            if (!currentSession) return;
+            renderSidebarMenu();
+            renderNotifications();
+            renderActiveSubView();
+            lucide.createIcons();
+        }
+
+        function renderSidebarMenu() {
+            const nav = document.getElementById('sidebarNavMenu');
+            const menus = roleMenus[currentSession.role] || [];
+            
+            nav.innerHTML = `<p class="px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-2">Use Case Aktor (${currentSession.role})</p>` +
+                menus.map(m => {
+                    const isActive = activeSubView === m.id;
+                    return `
+                        <button onclick="switchSubView('${m.id}')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-medium transition-all ${isActive ? 'bg-emerald-800 text-white shadow-sm border border-emerald-700/70' : 'text-emerald-100/80 hover:bg-emerald-800/50 hover:text-white'}">
+                            <i data-lucide="${m.icon}" class="w-4 h-4 ${isActive ? 'text-amber-400' : 'text-emerald-300'}"></i>
+                            <span class="text-left">${m.label}</span>
+                        </button>
+                    `;
+                }).join('');
+        }
+
+        function switchSubView(viewId) {
+            activeSubView = viewId;
+            if (window.innerWidth < 1024) {
+                document.getElementById('appSidebar').classList.add('-translate-x-full');
+                document.getElementById('mobileOverlay').classList.add('hidden');
+            }
+            renderWorkspace();
+        }
+
+        function toggleMobileSidebar() {
+            document.getElementById('appSidebar').classList.toggle('-translate-x-full');
+            document.getElementById('mobileOverlay').classList.toggle('hidden');
+        }
+
+        function toggleNotifPanel() {
+            document.getElementById('notifPanel').classList.toggle('hidden');
+        }
+
+        function renderNotifications() {
+            const role = currentSession.role;
+            document.getElementById('notifRoleTarget').textContent = role;
+            const roleNotifs = db.notifikasi.filter(n => n.tujuanRole === role);
+            const unreadCount = roleNotifs.filter(n => !n.dibaca).length;
+
+            const badge = document.getElementById('notifBadgeCount');
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const listEl = document.getElementById('notifItemsList');
+            if (roleNotifs.length === 0) {
+                listEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada notifikasi untuk ${role}.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = roleNotifs.map(n => `
+                <div class="p-3 rounded-xl ${n.dibaca ? 'bg-white' : 'bg-emerald-50/70'} transition-colors">
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                        <span class="font-bold ${n.dibaca ? 'text-slate-500' : 'text-emerald-700'}">${n.dibaca ? 'Dibaca' : 'Baru'}</span>
+                        <span>${n.waktu}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed">${n.pesan}</p>
+                </div>
+            `).join('');
+        }
+
+        function markAllNotifRead() {
+            db.notifikasi.forEach(n => {
+                if (n.tujuanRole === currentSession.role) n.dibaca = true;
+            });
+            saveDB();
+            renderNotifications();
+        }
+
+        // =====================================================================
+        // E. HELPER BADGE & STATUS TRACKER
+        // =====================================================================
+        function getStatusBadgeHTML(status) {
+            const map = {
+                'Menunggu Verifikasi': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Perlu Perbaikan': 'bg-rose-50 text-rose-700 border-rose-200',
+                'Terverifikasi': 'bg-sky-50 text-sky-700 border-sky-200',
+                'Menunggu Pengesahan': 'bg-purple-50 text-purple-700 border-purple-200',
+                'Perlu Revisi': 'bg-orange-50 text-orange-700 border-orange-200',
+                'Disahkan': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'Terdaftar': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${cls}">${status}</span>`;
+        }
+
+        function renderPipelineBanner() {
+            const counts = {
+                verif: db.pengajuan.filter(p => p.status === 'Menunggu Verifikasi' || p.status === 'Perlu Perbaikan').length,
+                desa: db.pengajuan.filter(p => p.status === 'Terverifikasi' || p.status === 'Perlu Revisi').length,
+                kades: db.pengajuan.filter(p => p.status === 'Menunggu Pengesahan').length,
+                kua: db.pengajuan.filter(p => p.status === 'Disahkan').length,
+                selesai: db.pengajuan.filter(p => p.status === 'Terdaftar').length
+            };
+
+            return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Monitoring Antrean Alur Layanan (Live State)</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400">Total Berkas: ${db.pengajuan.length}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                        <span class="text-[10px] font-bold text-amber-800 block">1. Tahap Amil</span>
+                        <span class="font-heading font-extrabold text-lg text-amber-900">${counts.verif}</span>
+                        <span class="text-[10px] text-amber-700 block">Verifikasi / Perbaikan</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/70">
+                        <span class="text-[10px] font-bold text-sky-800 block">2. Pegawai Desa</span>
+                        <span class="font-heading font-extrabold text-lg text-sky-900">${counts.desa}</span>
+                        <span class="text-[10px] text-sky-700 block">Draft Surat Pengantar</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/70">
+                        <span class="text-[10px] font-bold text-purple-800 block">3. Kepala Desa</span>
+                        <span class="font-heading font-extrabold text-lg text-purple-900">${counts.kades}</span>
+                        <span class="text-[10px] text-purple-700 block">Menunggu Pengesahan</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/70">
+                        <span class="text-[10px] font-bold text-indigo-800 block">4. Tahap KUA</span>
+                        <span class="font-heading font-extrabold text-lg text-indigo-900">${counts.kua}</span>
+                        <span class="text-[10px] text-indigo-700 block">Siap Daftar & Jadwal</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80">
+                        <span class="text-[10px] font-bold text-emerald-800 block">5. Terdaftar KUA</span>
+                        <span class="font-heading font-extrabold text-lg text-emerald-900">${counts.selesai}</span>
+                        <span class="text-[10px] text-emerald-700 block">Siap Cetak Bukti</span>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        // =====================================================================
+        // F. RENDER VIEWS PER AKTOR & CONTROLLER
+        // =====================================================================
+        function renderActiveSubView() {
+            const container = document.getElementById('mainContentContainer');
+            const titleEl = document.getElementById('headerPageTitle');
+
+            switch (activeSubView) {
+                // ---------------- AKTOR 1: WARGA ----------------
+                case 'warga_status':
+                    titleEl.textContent = 'Dashboard Pemohon & Status Pengajuan';
+                    container.innerHTML = renderPipelineBanner() + renderWargaStatusView();
+                    break;
+                case 'warga_ajukan':
+                    titleEl.textContent = 'Mengajukan Pernikahan & Melengkapi Berkas';
+                    container.innerHTML = renderWargaAjukanView();
+                    break;
+                case 'warga_cetak':
+                    titleEl.textContent = 'Pencetakan Bukti & Jadwal Nikah (Warga)';
+                    container.innerHTML = renderPencetakanView('Warga');
+                    break;
+
+                // ---------------- AKTOR 2: AMIL ----------------
+                case 'amil_verifikasi':
+                    titleEl.textContent = 'Verifikasi Kelengkapan Berkas (Amil)';
+                    container.innerHTML = renderPipelineBanner() + renderAmilVerifikasiView();
+                    break;
+                case 'amil_riwayat':
+                    titleEl.textContent = 'Riwayat Pemeriksaan Berkas';
+                    container.innerHTML = renderAmilRiwayatView();
+                    break;
+
+                // ---------------- AKTOR 3: PEGAWAI DESA ----------------
+                case 'desa_surat':
+                    titleEl.textContent = 'Pembuatan Draft Surat Pengantar Nikah';
+                    container.innerHTML = renderPipelineBanner() + renderPegawaiDesaSuratView();
+                    break;
+                case 'desa_laporan':
+                    titleEl.textContent = 'Pembuatan Laporan Pernikahan (Bulanan & Tahunan)';
+                    container.innerHTML = renderPegawaiDesaLaporanView();
+                    break;
+
+                // ---------------- AKTOR 4: KEPALA DESA ----------------
+                case 'kades_pengesahan':
+                    titleEl.textContent = 'Pengesahan Surat Pengantar Nikah (Kepala Desa)';
+                    container.innerHTML = renderPipelineBanner() + renderKepalaDesaView(false);
+                    break;
+                case 'kades_riwayat':
+                    titleEl.textContent = 'Arsip Surat Pengantar Disahkan';
+                    container.innerHTML = renderKepalaDesaView(true);
+                    break;
+
+                // ---------------- AKTOR 5: KUA ----------------
+                case 'kua_pendaftaran':
+                    titleEl.textContent = 'Pendaftaran Nikah & Penjadwalan (KUA)';
+                    container.innerHTML = renderPipelineBanner() + renderKUAPendaftaranView();
+                    break;
+                case 'kua_cetak':
+                    titleEl.textContent = 'Pencetakan Bukti, Jadwal Nikah & Log Cetak (KUA)';
+                    container.innerHTML = renderPencetakanView('KUA');
+                    break;
+            }
+        }
+
+        // =====================================================================
+        // 1. VIEW & CONTROLLER: WARGA (PengajuanController)
+        // =====================================================================
+        function renderWargaStatusView() {
+            const list = db.pengajuan;
+            return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-heading font-bold text-base text-slate-900">Daftar Permohonan Pernikahan Warga</h2>
+                        <p class="text-xs text-slate-500">Pantau progres verifikasi Amil, pengesahan Desa, hingga jadwal akad KUA.</p>
+                    </div>
+                    <button onclick="switchSubView('warga_ajukan')" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 self-start">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-amber-300"></i>
+                        <span>Ajukan Pernikahan Baru</span>
+                    </button>
+                </div>
+
+                <div class="divide-y divide-slate-100">
+                    ${list.map(p => {
+                        const jadwal = db.jadwal.find(j => j.idPengajuan === p.id);
+                        const daftar = db.pendaftaran.find(d => d.idPengajuan === p.id);
+                        return `
+                        <div class="p-5 sm:p-6 hover:bg-slate-50/70 transition-colors">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${p.id}</span>
+                                        ${daftar ? `<span class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-lg border border-amber-200">No. KUA: ${daftar.noPendaftaran}</span>` : ''}
+                                        <span class="text-xs text-slate-400">Diajukan: ${p.tglPengajuan}</span>
+                                    </div>
+                                    <h3 class="font-heading font-bold text-base text-slate-900">${p.pria.nama} & ${p.wanita.nama}</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        Rencana Akad: <strong>${p.rencanaTanggal}</strong> (${p.rencanaWaktu} WIB) • ${p.rencanaTempat}
+                                    </p>
+                                    ${jadwal ? `<p class="text-xs text-emerald-700 font-semibold mt-1">Jadwal Resmi KUA: ${jadwal.tanggal} Pukul ${jadwal.waktu} WIB di ${jadwal.tempat} (Penghulu: ${jadwal.penghulu})</p>` : ''}
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-3">
+                                    ${getStatusBadgeHTML(p.status)}
+                                    ${p.status === 'Perlu Perbaikan' ? `
+                                        <button onclick="openPerbaikanBerkasForm('${p.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                                            <span>Perbaiki & Ajukan Ulang</span>
+                                        </button>
+                                    ` : ''}
+                                    ${p.status === 'Terdaftar' ? `
+                                        <button onclick="switchSubView('warga_cetak')" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+                                            <i data-lucide="printer" class="w-4 h-4"></i>
+                                            <span>Cetak Bukti & Jadwal</span>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            ${p.status === 'Perlu Perbaikan' && p.catatanAmil ? `
+                                <div class="mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
+                                    <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <span class="font-bold block">Catatan Perbaikan dari Amil (${p.namaAmil}):</span>
+                                        <span>${p.catatanAmil}</span>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <!-- Form Perbaikan Inline (Hidden by default) -->
+                            <div id="perbaikanBox_${p.id}" class="hidden mt-4 p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-3">
+                                <h4 class="font-heading font-bold text-xs text-slate-900 uppercase">Unggah Ulang Berkas Persyaratan (${p.id})</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih File Berkas Perbaikan (PDF/JPG/PNG, Maks 2MB)</label>
+                                        <input type="file" id="filePerbaikan_${p.id}" accept=".pdf,.jpg,.jpeg,.png" class="w-full text-xs bg-white p-2 rounded-lg border border-slate-300">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Perbaikan Warga</label>
+                                        <input type="text" id="ketPerbaikan_${p.id}" value="Scan KK terbaru yang jelas sudah diunggah ulang" class="w-full text-xs bg-white p-2.5 rounded-lg border border-slate-300">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" onclick="document.getElementById('perbaikanBox_${p.id}').classList.add('hidden')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">Batal</button>
+                                    <button type="button" onclick="PengajuanController.ajukanUlang('${p.id}')" class="px-4 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">Ajukan Ulang ke Amil</button>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        function openPerbaikanBerkasForm(id) {
+            document.getElementById(`perbaikanBox_${id}`).classList.toggle('hidden');
+        }
+
+        function renderWargaAjukanView() {
+            return `
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-emerald-900 px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-heading font-bold text-lg">Formulir Pengajuan Pernikahan</h2>
+                        <p class="text-xs text-emerald-200">Meliputi use case «include» Melengkapi Berkas Persyaratan</p>
+                    </div>
+                    <button type="button" onclick="fillDemoPengajuanWarga()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 flex items-center gap-1.5 self-start">
+                        <i data-lucide="wand-2" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Isi Data Contoh</span>
+                    </button>
+                </div>
+
+                <form onsubmit="PengajuanController.simpanPengajuan(event)" class="p-6 sm:p-8 space-y-6">
+                    <!-- Data Catin Pria & Wanita -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                            <h3 class="font-heading font-bold text-sm text-emerald-900 border-b border-slate-200 pb-2">1. Data Calon Pengantin Pria</h3>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">NIK Pria (16 Digit) *</label>
+                                <input type="text" id="ajukanNikPria" maxlength="16" placeholder="321301xxxxxxxxxx" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Pria *</label>
+                                <input type="text" id="ajukanNamaPria" placeholder="Nama lengkap sesuai KTP" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat, Tanggal Lahir *</label>
+                                <input type="text" id="ajukanTtlPria" placeholder="Subang, 10 Mei 1998" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Domisili *</label>
+                                <input type="text" id="ajukanAlamatPria" placeholder="Alamat lengkap" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                            <h3 class="font-heading font-bold text-sm text-emerald-900 border-b border-slate-200 pb-2">2. Data Calon Pengantin Wanita</h3>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">NIK Wanita (16 Digit) *</label>
+                                <input type="text" id="ajukanNikWanita" maxlength="16" placeholder="321301xxxxxxxxxx" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Wanita *</label>
+                                <input type="text" id="ajukanNamaWanita" placeholder="Nama lengkap sesuai KTP" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat, Tanggal Lahir *</label>
+                                <input type="text" id="ajukanTtlWanita" placeholder="Subang, 22 Agustus 2000" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Domisili *</label>
+                                <input type="text" id="ajukanAlamatWanita" placeholder="Alamat lengkap" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wali & Rencana Akad -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <h3 class="font-heading font-bold text-sm text-emerald-900 border-b border-slate-200 pb-2">3. Wali Nikah & Rencana Pelaksanaan</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Wali Nikah *</label>
+                                <input type="text" id="ajukanWaliNama" placeholder="Nama ayah kandung / wali" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hubungan Wali</label>
+                                <select id="ajukanWaliHub" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                                    <option value="Ayah Kandung">Ayah Kandung</option>
+                                    <option value="Saudara Laki-laki Sekandung">Saudara Laki-laki Sekandung</option>
+                                    <option value="Wali Hakim">Wali Hakim</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Rencana Tanggal Akad *</label>
+                                <input type="date" id="ajukanTanggal" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Rencana Jam & Tempat Akad *</label>
+                                <div class="flex gap-2">
+                                    <input type="time" id="ajukanWaktu" value="09:00" class="w-28 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs">
+                                    <input type="text" id="ajukanTempat" placeholder="Balai Nikah KUA / Alamat Rumah" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- «include» Melengkapi Berkas Persyaratan -->
+                    <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-heading font-bold text-sm text-amber-900">4. Unggah Berkas Persyaratan («include» Melengkapi Berkas)</h3>
+                            <span class="text-[11px] font-semibold text-amber-800">Format: PDF/JPG/PNG • Maks: 2MB</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">1. KTP Calon Pengantin & Wali *</label>
+                                <input type="file" id="berkasKtp" onchange="PengajuanController.validasiBerkas(this)" accept=".pdf,.jpg,.jpeg,.png" class="w-full bg-white p-2 rounded-xl border border-slate-300">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">2. Kartu Keluarga (KK) *</label>
+                                <input type="file" id="berkasKk" onchange="PengajuanController.validasiBerkas(this)" accept=".pdf,.jpg,.jpeg,.png" class="w-full bg-white p-2 rounded-xl border border-slate-300">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">3. Akta Kelahiran / Ijazah *</label>
+                                <input type="file" id="berkasAkta" onchange="PengajuanController.validasiBerkas(this)" accept=".pdf,.jpg,.jpeg,.png" class="w-full bg-white p-2 rounded-xl border border-slate-300">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">4. Pas Foto Latar Biru 2x3 & 4x6 *</label>
+                                <input type="file" id="berkasFoto" onchange="PengajuanController.validasiBerkas(this)" accept=".pdf,.jpg,.jpeg,.png" class="w-full bg-white p-2 rounded-xl border border-slate-300">
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                            <input type="checkbox" id="simulasiBerkasTerlampir" class="rounded text-emerald-700">
+                            <span class="text-xs text-slate-600">Gunakan berkas digital tersimpan (jika tidak memilih file fisik dari perangkat)</span>
+                        </label>
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button type="button" onclick="switchSubView('warga_status')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Batal</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-md flex items-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Ajukan Pernikahan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            `;
+        }
+
+        function fillDemoPengajuanWarga() {
+            document.getElementById('ajukanNikPria').value = '3213012504980008';
+            document.getElementById('ajukanNamaPria').value = 'Bagas Kara Wijaya';
+            document.getElementById('ajukanTtlPria').value = 'Subang, 25 April 1998';
+            document.getElementById('ajukanAlamatPria').value = 'Dusun Krajan RT 04/01 Desa Karanganyar';
+
+            document.getElementById('ajukanNikWanita').value = '3213016209990005';
+            document.getElementById('ajukanNamaWanita').value = 'Melati Sukma Dewi';
+            document.getElementById('ajukanTtlWanita').value = 'Bandung, 22 September 1999';
+            document.getElementById('ajukanAlamatWanita').value = 'Dusun Sukamaju RT 02/03 Desa Karanganyar';
+
+            document.getElementById('ajukanWaliNama').value = 'H. Hendra Wijaya';
+            document.getElementById('ajukanWaliHub').value = 'Ayah Kandung';
+            document.getElementById('ajukanTanggal').value = '2026-12-05';
+            document.getElementById('ajukanWaktu').value = '09:00';
+            document.getElementById('ajukanTempat').value = 'Balai Nikah KUA Kec. Subang';
+            document.getElementById('simulasiBerkasTerlampir').checked = true;
+            showToast('Data pengajuan contoh telah diisi.', 'info');
+        }
+
+        const PengajuanController = {
+            validasiBerkas(inputEl) {
+                const file = inputEl.files[0];
+                if (!file) return true;
+                const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+                const maxSize = 2 * 1024 * 1024; // 2MB
+
+                if (!allowedTypes.includes(file.type)) {
+                    showToast('Format berkas tidak sesuai! Hanya diperbolehkan PDF, JPG, atau PNG.', 'error');
+                    inputEl.value = '';
+                    return false;
+                }
+                if (file.size > maxSize) {
+                    showToast('Ukuran berkas melebihi batas maksimal 2 MB!', 'error');
+                    inputEl.value = '';
+                    return false;
+                }
+                showToast(`Berkas "${file.name}" valid dan siap diunggah.`, 'success');
+                return true;
+            },
+
+            simpanPengajuan(e) {
+                e.preventDefault();
+                const nikPria = document.getElementById('ajukanNikPria').value.trim();
+                const namaPria = document.getElementById('ajukanNamaPria').value.trim();
+                const ttlPria = document.getElementById('ajukanTtlPria').value.trim();
+                const alamatPria = document.getElementById('ajukanAlamatPria').value.trim();
+
+                const nikWanita = document.getElementById('ajukanNikWanita').value.trim();
+                const namaWanita = document.getElementById('ajukanNamaWanita').value.trim();
+                const ttlWanita = document.getElementById('ajukanTtlWanita').value.trim();
+                const alamatWanita = document.getElementById('ajukanAlamatWanita').value.trim();
+
+                const waliNama = document.getElementById('ajukanWaliNama').value.trim();
+                const waliHub = document.getElementById('ajukanWaliHub').value;
+                const tanggal = document.getElementById('ajukanTanggal').value;
+                const waktu = document.getElementById('ajukanWaktu').value;
+                const tempat = document.getElementById('ajukanTempat').value.trim();
+
+                const fKtp = document.getElementById('berkasKtp').files[0];
+                const fKk = document.getElementById('berkasKk').files[0];
+                const fAkta = document.getElementById('berkasAkta').files[0];
+                const fFoto = document.getElementById('berkasFoto').files[0];
+                const useSim = document.getElementById('simulasiBerkasTerlampir').checked;
+
+                // alt [isian/berkas wajib belum lengkap]
+                if (!nikPria || !namaPria || !nikWanita || !namaWanita || !waliNama || !tanggal || !tempat) {
+                    showToast('Isian wajib belum lengkap! Harap lengkapi semua data calon pengantin, wali, dan jadwal.', 'error');
+                    return;
+                }
+                if (!useSim && (!fKtp || !fKk || !fAkta || !fFoto)) {
+                    showToast('Berkas persyaratan wajib belum lengkap! Unggah ke-4 berkas atau centang berkas tersimpan.', 'error');
+                    return;
+                }
+
+                // alt [isian lengkap] -> simpan(status = "Menunggu Verifikasi") & kirimNotifikasi(Amil)
+                const newId = `PGJ-2026-00${db.pengajuan.length + 1}`;
+                const newPengajuan = {
+                    id: newId,
+                    pemohonUsername: currentSession.username,
+                    tglPengajuan: new Date().toISOString().split('T')[0],
+                    pria: { nik: nikPria, nama: namaPria, ttl: ttlPria || 'Subang', status: 'Jejaka', alamat: alamatPria || 'Desa Karanganyar' },
+                    wanita: { nik: nikWanita, nama: namaWanita, ttl: ttlWanita || 'Subang', status: 'Perawan', alamat: alamatWanita || 'Desa Karanganyar' },
+                    wali: { nama: waliNama, hubungan: waliHub },
+                    rencanaTanggal: tanggal,
+                    rencanaWaktu: waktu,
+                    rencanaTempat: tempat,
+                    berkas: [
+                        { jenis: 'KTP Calon Pengantin & Wali', namaFile: fKtp ? fKtp.name : 'ktp_digital.pdf', ukuran: '850 KB', valid: true },
+                        { jenis: 'Kartu Keluarga (KK)', namaFile: fKk ? fKk.name : 'kk_digital.pdf', ukuran: '1.1 MB', valid: true },
+                        { jenis: 'Akta Kelahiran / Ijazah', namaFile: fAkta ? fAkta.name : 'akta_digital.pdf', ukuran: '920 KB', valid: true },
+                        { jenis: 'Pas Foto Latar Biru 2x3 & 4x6', namaFile: fFoto ? fFoto.name : 'pas_foto_biru.jpg', ukuran: '600 KB', valid: true }
+                    ],
+                    status: 'Menunggu Verifikasi',
+                    catatanAmil: '',
+                    namaAmil: '',
+                    waktuVerifikasi: ''
+                };
+
+                db.pengajuan.unshift(newPengajuan);
+                kirimNotifikasi('Amil', `Pengajuan baru ${newId} (${namaPria} & ${namaWanita}) telah masuk dan menunggu verifikasi berkas.`);
+                showToast(`Pengajuan berhasil dikirim! Nomor Pengajuan: ${newId}`);
+                switchSubView('warga_status');
+            },
+
+            ajukanUlang(id) {
+                const idx = db.pengajuan.findIndex(p => p.id === id);
+                if (idx === -1) return;
+
+                const fileInput = document.getElementById(`filePerbaikan_${id}`);
+                const ket = document.getElementById(`ketPerbaikan_${id}`).value;
+                const fileName = fileInput.files[0] ? fileInput.files[0].name : 'berkas_perbaikan_terbaru.pdf';
+
+                db.pengajuan[idx].berkas.forEach(b => {
+                    if (!b.valid) {
+                        b.valid = true;
+                        b.namaFile = fileName;
+                    }
+                });
+                db.pengajuan[idx].status = 'Menunggu Verifikasi';
+                db.pengajuan[idx].catatanAmil = `[Perbaikan Warga]: ${ket}`;
+
+                kirimNotifikasi('Amil', `Warga telah mengajukan ulang perbaikan berkas untuk ${id}. Silakan periksa kembali.`);
+                showToast(`Berkas perbaikan ${id} berhasil dikirim ulang ke Amil!`);
+                renderWorkspace();
+            }
+        };
+
+        // =====================================================================
+        // 2. VIEW & CONTROLLER: AMIL (VerifikasiController)
+        // =====================================================================
+        function renderAmilVerifikasiView() {
+            const antrean = db.pengajuan.filter(p => p.status === 'Menunggu Verifikasi');
+
+            if (antrean.length === 0) {
+                return `
+                <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
+                    <i data-lucide="check-circle-2" class="w-12 h-12 text-emerald-500 mx-auto mb-3"></i>
+                    <h3 class="font-heading font-bold text-base text-slate-900">Tidak ada pengajuan yang perlu diverifikasi</h3>
+                    <p class="text-xs text-slate-500 mt-1">Semua berkas yang masuk telah diperiksa oleh Amil.</p>
+                </div>`;
+            }
+
+            return `
+            <div class="space-y-4">
+                ${antrean.map(p => `
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">${p.id}</span>
+                            <h3 class="font-heading font-bold text-base text-slate-900 mt-1">${p.pria.nama} & ${p.wanita.nama}</h3>
+                            <p class="text-xs text-slate-500">Wali: ${p.wali.nama} (${p.wali.hubungan}) • Rencana Akad: ${p.rencanaTanggal} (${p.rencanaWaktu})</p>
+                        </div>
+                        ${getStatusBadgeHTML(p.status)}
+                    </div>
+
+                    ${p.catatanAmil ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800"><strong>Info:</strong> ${p.catatanAmil}</div>` : ''}
+
+                    <!-- Checklist Pemeriksaan Berkas -->
+                    <div>
+                        <p class="text-xs font-bold text-slate-700 mb-2">Checklist Pemeriksaan Berkas Persyaratan:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${p.berkas.map((b, i) => `
+                                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="checkbox" id="chkVerif_${p.id}_${i}" checked class="w-4 h-4 rounded text-emerald-700">
+                                        <div>
+                                            <span class="text-xs font-semibold text-slate-800 block">${b.jenis}</span>
+                                            <span class="text-[11px] text-slate-400">${b.namaFile} (${b.ukuran})</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Terunggah</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Form Minta Perbaikan («extend» Meminta Perbaikan Berkas) -->
+                    <div id="mintaPerbaikanForm_${p.id}" class="hidden p-4 rounded-xl bg-rose-50/80 border border-rose-200 space-y-3">
+                        <label class="block text-xs font-bold text-rose-900">Catatan Perbaikan Berkas (Wajib Diisi) *</label>
+                        <textarea id="inputCatatanPerbaikan_${p.id}" rows="2" placeholder="Tuliskan berkas yang bermasalah atau belum sesuai..." class="w-full rounded-xl border border-rose-300 bg-white p-2.5 text-xs focus:outline-none"></textarea>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="document.getElementById('mintaPerbaikanForm_${p.id}').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold">Batal</button>
+                            <button type="button" onclick="VerifikasiController.kirimPerbaikan('${p.id}')" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Kirim Permintaan Perbaikan</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="document.getElementById('mintaPerbaikanForm_${p.id}').classList.toggle('hidden')" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="file-warning" class="w-4 h-4"></i>
+                            <span>Minta Perbaikan</span>
+                        </button>
+                        <button type="button" onclick="VerifikasiController.verifikasi('${p.id}')" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Verifikasi Berkas Lengkap</span>
+                        </button>
+                    </div>
+                </div>
+                `).join('')}
+            </div>
+            `;
+        }
+
+        function renderAmilRiwayatView() {
+            const riwayat = db.pengajuan.filter(p => p.status !== 'Menunggu Verifikasi');
+            return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100">
+                    <h3 class="font-heading font-bold text-base text-slate-900">Riwayat Verifikasi Berkas oleh Amil</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                                <th class="py-3 px-5">ID Pengajuan</th>
+                                <th class="py-3 px-5">Calon Pengantin</th>
+                                <th class="py-3 px-5">Pemeriksa (Amil)</th>
+                                <th class="py-3 px-5">Waktu Verifikasi</th>
+                                <th class="py-3 px-5">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${riwayat.map(p => `
+                                <tr>
+                                    <td class="py-3.5 px-5 font-bold text-emerald-800">${p.id}</td>
+                                    <td class="py-3.5 px-5 font-semibold">${p.pria.nama} & ${p.wanita.nama}</td>
+                                    <td class="py-3.5 px-5">${p.namaAmil || '-'}</td>
+                                    <td class="py-3.5 px-5">${p.waktuVerifikasi || '-'}</td>
+                                    <td class="py-3.5 px-5">${getStatusBadgeHTML(p.status)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            `;
+        }
+
+        const VerifikasiController = {
+            verifikasi(id) {
+                const p = db.pengajuan.find(item => item.id === id);
+                if (!p) return;
+
+                // Pastikan semua checklist dicentang
+                const allChecked = p.berkas.every((_, i) => document.getElementById(`chkVerif_${id}_${i}`).checked);
+                if (!allChecked) {
+                    showToast('Harap pastikan semua item berkas dicentang sebelum verifikasi, atau pilih Minta Perbaikan.', 'warning');
+                    return;
+                }
+
+                const now = new Date();
+                p.status = 'Terverifikasi';
+                p.namaAmil = currentSession.nama;
+                p.waktuVerifikasi = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+                p.catatanAmil = 'Seluruh berkas persyaratan lengkap dan sesuai.';
+
+                kirimNotifikasi('Pegawai Desa', `Berkas ${id} (${p.pria.nama} & ${p.wanita.nama}) telah terverifikasi Amil. Silakan susun Draft Surat Pengantar.`);
+                showToast(`Pengajuan ${id} dinyatakan Terverifikasi dan diteruskan ke Pegawai Desa!`);
+                renderWorkspace();
+            },
+
+            kirimPerbaikan(id) {
+                const catatan = document.getElementById(`inputCatatanPerbaikan_${id}`).value.trim();
+                // alt [catatan kosong]
+                if (!catatan) {
+                    showToast('Catatan perbaikan wajib diisi', 'error');
+                    return;
+                }
+
+                // alt [catatan terisi]
+                const p = db.pengajuan.find(item => item.id === id);
+                if (!p) return;
+
+                const now = new Date();
+                p.status = 'Perlu Perbaikan';
+                p.catatanAmil = catatan;
+                p.namaAmil = currentSession.nama;
+                p.waktuVerifikasi = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+
+                kirimNotifikasi('Warga', `Permintaan perbaikan berkas untuk ${id}: "${catatan}"`);
+                showToast(`Permintaan perbaikan berkas untuk ${id} telah dikirim ke Warga.`, 'warning');
+                renderWorkspace();
+            }
+        };
+
+        // =====================================================================
+        // 3. VIEW & CONTROLLER: PEGAWAI DESA (SuratController & LaporanController)
+        // =====================================================================
+        function renderPegawaiDesaSuratView() {
+            const siapSurat = db.pengajuan.filter(p => p.status === 'Terverifikasi' || p.status === 'Perlu Revisi');
+
+            return `
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                    <h2 class="font-heading font-bold text-base text-slate-900">Pengajuan Terverifikasi Siap Dibuatkan Draft Surat Pengantar</h2>
+                    <p class="text-xs text-slate-500 mb-4">Pilih pengajuan untuk membuat draf surat pengantar nikah (Model N1-N4) dan meneruskannya ke Kepala Desa.</p>
+
+                    ${siapSurat.length === 0 ? `
+                        <div class="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
+                            Tidak ada pengajuan yang perlu dibuatkan surat pengantar saat ini.
+                        </div>
+                    ` : `
+                        <div class="space-y-4">
+                            ${siapSurat.map((p, idx) => {
+                                const existingSurat = db.suratPengantar.find(s => s.idPengajuan === p.id);
+                                const autoNoSurat = existingSurat ? existingSurat.nomorSurat : `474.2/0${db.suratPengantar.length + idx + 1}/DS-KRA/XI/2026`;
+                                return `
+                                <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <span class="text-xs font-bold text-sky-700">${p.id}</span>
+                                            <h3 class="font-heading font-bold text-base text-slate-900">${p.pria.nama} & ${p.wanita.nama}</h3>
+                                        </div>
+                                        ${getStatusBadgeHTML(p.status)}
+                                    </div>
+
+                                    ${existingSurat && existingSurat.catatanRevisi ? `
+                                        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-800">
+                                            <strong>Catatan Revisi Kepala Desa:</strong> ${existingSurat.catatanRevisi}
+                                        </div>
+                                    ` : ''}
+
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-slate-200">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat Pengantar (Auto-Generated) *</label>
+                                            <input type="text" id="nomorSurat_${p.id}" value="${autoNoSurat}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Surat *</label>
+                                            <input type="date" id="tglSurat_${p.id}" value="${new Date().toISOString().split('T')[0]}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                                        </div>
+                                        <div class="md:col-span-2">
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Isi Keterangan Surat Pengantar Nikah (Wajib Diisi) *</label>
+                                            <textarea id="isiSurat_${p.id}" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">${existingSurat ? existingSurat.keteranganTambahan : 'Yang bersangkutan adalah benar warga Desa Karanganyar berstatus belum menikah dan telah memenuhi syarat administrasi untuk melangsungkan pernikahan di KUA Kecamatan Subang.'}</textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-end">
+                                        <button type="button" onclick="SuratController.simpanDraf('${p.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-2">
+                                            <i data-lucide="send" class="w-4 h-4"></i>
+                                            <span>Simpan Draf & Kirim ke Kepala Desa</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderPegawaiDesaLaporanView() {
+            return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-6">
+                <div>
+                    <h2 class="font-heading font-bold text-base text-slate-900">Pembuatan Laporan Pernikahan (LaporanController)</h2>
+                    <p class="text-xs text-slate-500">Pilih jenis laporan (Laporan Bulanan atau Laporan Tahunan) sesuai periode yang diinginkan.</p>
+                </div>
+
+                <!-- Pilihan Jenis Laporan -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Laporan Bulanan -->
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+                        <h3 class="font-heading font-bold text-sm text-emerald-900 flex items-center gap-2">
+                            <i data-lucide="calendar" class="w-4 h-4 text-emerald-600"></i>
+                            <span>1. Laporan Bulanan</span>
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="lapBulan" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                                <option value="10">Oktober</option>
+                                <option value="11" selected>November</option>
+                                <option value="12">Desember</option>
+                                <option value="01">Januari (Kosong)</option>
+                            </select>
+                            <select id="lapBulanTahun" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                                <option value="2026" selected>2026</option>
+                                <option value="2025">2025 (Kosong)</option>
+                            </select>
+                        </div>
+                        <button onclick="LaporanController.getLaporanBulanan()" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                            Tampilkan Laporan Bulanan
+                        </button>
+                    </div>
+
+                    <!-- Laporan Tahunan -->
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+                        <h3 class="font-heading font-bold text-sm text-emerald-900 flex items-center gap-2">
+                            <i data-lucide="bar-chart-2" class="w-4 h-4 text-amber-600"></i>
+                            <span>2. Laporan Tahunan</span>
+                        </h3>
+                        <div>
+                            <select id="lapTahun" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                                <option value="2026" selected>Tahun 2026</option>
+                                <option value="2025">Tahun 2025 (Data Kosong)</option>
+                            </select>
+                        </div>
+                        <button onclick="LaporanController.getLaporanTahunan()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+                            Tampilkan Laporan Tahunan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Hasil Laporan -->
+                <div id="laporanOutputContainer" class="pt-2">
+                    <div class="p-8 text-center border border-dashed border-slate-300 rounded-2xl text-xs text-slate-400">
+                        Silakan pilih jenis laporan (Bulanan / Tahunan) dan klik tombol Tampilkan di atas.
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        const SuratController = {
+            simpanDraf(idPengajuan) {
+                const nomorSurat = document.getElementById(`nomorSurat_${idPengajuan}`).value.trim();
+                const tanggalSurat = document.getElementById(`tglSurat_${idPengajuan}`).value;
+                const isiSurat = document.getElementById(`isiSurat_${idPengajuan}`).value.trim();
+
+                // alt [isian wajib belum lengkap]
+                if (!nomorSurat || !tanggalSurat || !isiSurat) {
+                    showToast('Isian wajib belum lengkap! Nomor surat, tanggal, dan isi keterangan wajib diisi.', 'error');
+                    return;
+                }
+
+                const p = db.pengajuan.find(item => item.id === idPengajuan);
+                if (!p) return;
+
+                let surat = db.suratPengantar.find(s => s.idPengajuan === idPengajuan);
+                if (surat) {
+                    surat.nomorSurat = nomorSurat;
+                    surat.tanggalSurat = tanggalSurat;
+                    surat.keteranganTambahan = isiSurat;
+                    surat.statusPengesahan = 'Menunggu Pengesahan';
+                    surat.catatanRevisi = '';
+                } else {
+                    db.suratPengantar.push({
+                        idSurat: 'SRT-' + Date.now(),
+                        idPengajuan,
+                        nomorSurat,
+                        tanggalSurat,
+                        keteranganTambahan: isiSurat,
+                        statusPengesahan: 'Menunggu Pengesahan',
+                        catatanRevisi: '',
+                        namaKepalaDesa: '',
+                        waktuPengesahan: ''
+                    });
+                }
+
+                p.status = 'Menunggu Pengesahan';
+                kirimNotifikasi('Kepala Desa', `Draft Surat Pengantar ${nomorSurat} (${p.pria.nama} & ${p.wanita.nama}) menunggu pengesahan Anda.`);
+                showToast(`Draft Surat Pengantar ${nomorSurat} berhasil disimpan dan dikirim ke Kepala Desa!`);
+                renderWorkspace();
+            },
+
+            kembalikanDraf(idPengajuan) {
+                const catatan = document.getElementById(`revisiKades_${idPengajuan}`).value.trim();
+                if (!catatan) {
+                    showToast('Harap isi catatan revisi sebelum mengembalikan draf ke Pegawai Desa.', 'error');
+                    return;
+                }
+
+                const p = db.pengajuan.find(item => item.id === idPengajuan);
+                const s = db.suratPengantar.find(item => item.idPengajuan === idPengajuan);
+                if (p && s) {
+                    p.status = 'Perlu Revisi';
+                    s.statusPengesahan = 'Perlu Revisi';
+                    s.catatanRevisi = catatan;
+                    kirimNotifikasi('Pegawai Desa', `Kepala Desa mengembalikan draf surat ${s.nomorSurat} dengan catatan: "${catatan}"`);
+                    showToast('Draft surat dikembalikan ke Pegawai Desa beserta catatan revisi.', 'warning');
+                    renderWorkspace();
+                }
+            },
+
+            sahkanSurat(idPengajuan) {
+                openConfirmDialog(
+                    'Konfirmasi Pengesahan Surat Pengantar',
+                    'Apakah Anda yakin ingin mengesahkan Surat Pengantar Nikah ini secara resmi dan meneruskannya ke KUA?',
+                    () => {
+                        const p = db.pengajuan.find(item => item.id === idPengajuan);
+                        const s = db.suratPengantar.find(item => item.idPengajuan === idPengajuan);
+                        if (p && s) {
+                            const now = new Date();
+                            const waktu = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+                            p.status = 'Disahkan';
+                            s.statusPengesahan = 'Disahkan';
+                            s.namaKepalaDesa = currentSession.nama;
+                            s.waktuPengesahan = waktu;
+
+                            kirimNotifikasi('KUA', `Surat Pengantar ${s.nomorSurat} (${p.pria.nama} & ${p.wanita.nama}) telah disahkan Kepala Desa. Siap didaftarkan.`);
+                            showToast(`Surat Pengantar ${s.nomorSurat} berhasil disahkan dan diteruskan ke KUA!`);
+                            renderWorkspace();
+                        }
+                    }
+                );
+            }
+        };
+
+        const LaporanController = {
+            getLaporanBulanan() {
+                const bulan = document.getElementById('lapBulan').value;
+                const tahun = document.getElementById('lapBulanTahun').value;
+                const prefix = `${tahun}-${bulan}`;
+                const data = db.pengajuan.filter(p => p.tglPengajuan.startsWith(prefix) || p.rencanaTanggal.startsWith(prefix));
+                const container = document.getElementById('laporanOutputContainer');
+
+                // alt [data kosong]
+                if (data.length === 0) {
+                    showToast('Tidak ada data pada periode yang dipilih', 'warning');
+                    container.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center text-amber-800 text-xs font-semibold">
+                            Tidak ada data pada periode yang dipilih (${bulan}/${tahun}). Silakan pilih bulan/tahun lain.
+                        </div>`;
+                    return;
+                }
+
+                // alt [data tersedia]
+                container.innerHTML = `
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                        <span class="font-heading font-bold text-sm text-slate-900">Rekap Laporan Bulanan Periode ${bulan}/${tahun} (${data.length} Data)</span>
+                        <button onclick="openPrintLaporan('Bulanan', '${bulan}/${tahun}', ${data.length})" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Cetak / Unduh Laporan</span>
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-white border-b border-slate-200 text-slate-500">
+                                    <th class="py-3 px-4">No. Pengajuan</th>
+                                    <th class="py-3 px-4">Calon Suami</th>
+                                    <th class="py-3 px-4">Calon Istri</th>
+                                    <th class="py-3 px-4">Rencana Akad</th>
+                                    <th class="py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${data.map(d => `
+                                    <tr>
+                                        <td class="py-2.5 px-4 font-bold">${d.id}</td>
+                                        <td class="py-2.5 px-4">${d.pria.nama}</td>
+                                        <td class="py-2.5 px-4">${d.wanita.nama}</td>
+                                        <td class="py-2.5 px-4">${d.rencanaTanggal}</td>
+                                        <td class="py-2.5 px-4">${getStatusBadgeHTML(d.status)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+                lucide.createIcons();
+            },
+
+            getLaporanTahunan() {
+                const tahun = document.getElementById('lapTahun').value;
+                const data = db.pengajuan.filter(p => p.tglPengajuan.startsWith(tahun));
+                const container = document.getElementById('laporanOutputContainer');
+
+                // alt [data kosong]
+                if (data.length === 0) {
+                    showToast('Tidak ada data pada tahun yang dipilih', 'warning');
+                    container.innerHTML = `
+                        <div class="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center text-amber-800 text-xs font-semibold">
+                            Tidak ada data pada tahun yang dipilih (${tahun}). Silakan pilih tahun lain.
+                        </div>`;
+                    return;
+                }
+
+                // rekapPerBulan()
+                const oktCount = data.filter(d => d.tglPengajuan.startsWith(`${tahun}-10`)).length;
+                const novCount = data.filter(d => d.tglPengajuan.startsWith(`${tahun}-11`)).length;
+                const desCount = data.filter(d => d.tglPengajuan.startsWith(`${tahun}-12`)).length;
+
+                container.innerHTML = `
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                        <span class="font-heading font-bold text-sm text-slate-900">Rekap Laporan Tahunan Pernikahan Tahun ${tahun}</span>
+                        <button onclick="openPrintLaporan('Tahunan', '${tahun}', ${data.length})" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Cetak / Unduh Laporan</span>
+                        </button>
+                    </div>
+                    <div class="p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Oktober ${tahun}</span>
+                            <span class="font-heading font-extrabold text-xl text-slate-900">${oktCount} Peristiwa</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 block">November ${tahun}</span>
+                            <span class="font-heading font-extrabold text-xl text-slate-900">${novCount} Peristiwa</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Desember ${tahun}</span>
+                            <span class="font-heading font-extrabold text-xl text-slate-900">${desCount} Peristiwa</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <span class="text-xs text-emerald-700 font-semibold block">Total Setahun</span>
+                            <span class="font-heading font-extrabold text-xl text-emerald-900">${data.length} Peristiwa</span>
+                        </div>
+                    </div>
+                </div>`;
+                lucide.createIcons();
+            }
+        };
+
+        // =====================================================================
+        // 4. VIEW & CONTROLLER: KEPALA DESA (SuratController)
+        // =====================================================================
+        function renderKepalaDesaView(showArchive) {
+            const list = db.pengajuan.filter(p => showArchive
+                ? (p.status === 'Disahkan' || p.status === 'Terdaftar')
+                : p.status === 'Menunggu Pengesahan'
+            );
+
+            if (list.length === 0) {
+                return `
+                <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
+                    <i data-lucide="stamp" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                    <h3 class="font-heading font-bold text-base text-slate-900">${showArchive ? 'Belum ada arsip surat disahkan' : 'Tidak ada draf surat menunggu pengesahan'}</h3>
+                </div>`;
+            }
+
+            return `
+            <div class="space-y-4">
+                ${list.map(p => {
+                    const s = db.suratPengantar.find(item => item.idPengajuan === p.id) || {};
+                    return `
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div>
+                                <span class="text-xs font-bold text-purple-800 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-200">${s.nomorSurat || p.id}</span>
+                                <h3 class="font-heading font-bold text-base text-slate-900 mt-1">Surat Pengantar Nikah: ${p.pria.nama} & ${p.wanita.nama}</h3>
+                            </div>
+                            ${getStatusBadgeHTML(p.status)}
+                        </div>
+
+                        <!-- Pratinjau Isi Surat Pengantar -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 leading-relaxed">
+                            <p><strong>Nomor Surat:</strong> ${s.nomorSurat || '-'} | <strong>Tanggal:</strong> ${s.tanggalSurat || '-'}</p>
+                            <p><strong>Calon Suami:</strong> ${p.pria.nama} (NIK: ${p.pria.nik})</p>
+                            <p><strong>Calon Istri:</strong> ${p.wanita.nama} (NIK: ${p.wanita.nik})</p>
+                            <p><strong>Wali Nikah:</strong> ${p.wali.nama} (${p.wali.hubungan})</p>
+                            <p><strong>Keterangan Desa:</strong> <em>"${s.keteranganTambahan || '-'}"</em></p>
+                            ${s.namaKepalaDesa ? `<p class="text-emerald-700 font-bold pt-1">Disahkan oleh: ${s.namaKepalaDesa} pada ${s.waktuPengesahan}</p>` : ''}
+                        </div>
+
+                        ${!showArchive ? `
+                            <!-- Form Kembalikan / Revisi -->
+                            <div id="boxRevisiKades_${p.id}" class="hidden p-4 rounded-xl bg-orange-50 border border-orange-200 space-y-2.5">
+                                <label class="block text-xs font-bold text-orange-900">Catatan Revisi untuk Pegawai Desa *</label>
+                                <input type="text" id="revisiKades_${p.id}" placeholder="Contoh: Perbaiki penulisan gelar pada nama wali nikah..." class="w-full rounded-xl border border-orange-300 bg-white px-3 py-2 text-xs">
+                                <div class="flex justify-end gap-2">
+                                    <button onclick="document.getElementById('boxRevisiKades_${p.id}').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold">Batal</button>
+                                    <button onclick="SuratController.kembalikanDraf('${p.id}')" class="px-4 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-bold">Kirim Revisi</button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+                                <button onclick="document.getElementById('boxRevisiKades_${p.id}').classList.toggle('hidden')" class="px-4 py-2 rounded-xl border border-orange-300 text-orange-700 hover:bg-orange-50 text-xs font-bold">
+                                    Kembalikan + Catatan Revisi
+                                </button>
+                                <button onclick="SuratController.sahkanSurat('${p.id}')" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                                    <i data-lucide="stamp" class="w-4 h-4"></i>
+                                    <span>Sahkan Surat Pengantar</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    `;
+                }).join('')}
+            </div>
+            `;
+        }
+
+        function openConfirmDialog(title, msg, onYesCallback) {
+            const modal = document.getElementById('confirmActionModal');
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = msg;
+            modal.classList.remove('hidden');
+
+            document.getElementById('confirmModalNoBtn').onclick = () => modal.classList.add('hidden');
+            document.getElementById('confirmModalYesBtn').onclick = () => {
+                modal.classList.add('hidden');
+                onYesCallback();
+            };
+        }
+
+        // =====================================================================
+        // 5. VIEW & CONTROLLER: KUA (PendaftaranController & PenjadwalanController)
+        // =====================================================================
+        function renderKUAPendaftaranView() {
+            const siapDaftar = db.pengajuan.filter(p => p.status === 'Disahkan');
+
+            return `
+            <div class="space-y-6">
+                <!-- Daftar Jadwal Terisi (untuk referensi petugas KUA) -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                    <h3 class="font-heading font-bold text-sm text-slate-900 mb-2">Jadwal Akad Terisi di KUA (Referensi Anti-Bentrok)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                        ${db.jadwal.map(j => `
+                            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">${j.tanggal} • Pukul ${j.waktu} WIB</span>
+                                    <span class="text-[11px] text-slate-600">${j.tempat}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 font-bold text-[10px]">Terisi</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Pengajuan Disahkan Siap Didaftarkan -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                    <h2 class="font-heading font-bold text-base text-slate-900">Pengajuan Disahkan Kepala Desa (Siap Didaftarkan)</h2>
+                    <p class="text-xs text-slate-500 mb-4">Validasi data pengajuan dan tetapkan jadwal pelaksanaan nikah («include» Penjadwalan Nikah).</p>
+
+                    ${siapDaftar.length === 0 ? `
+                        <div class="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
+                            Tidak ada pengajuan baru yang perlu didaftarkan saat ini.
+                        </div>
+                    ` : `
+                        <div class="space-y-5">
+                            ${siapDaftar.map(p => {
+                                const surat = db.suratPengantar.find(s => s.idPengajuan === p.id) || {};
+                                return `
+                                <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                                        <div>
+                                            <span class="text-xs font-bold text-indigo-700">${p.id} • Surat: ${surat.nomorSurat || '-'}</span>
+                                            <h3 class="font-heading font-bold text-base text-slate-900 mt-0.5">${p.pria.nama} & ${p.wanita.nama}</h3>
+                                            <p class="text-xs text-slate-500">Disahkan oleh Kepala Desa: <strong>${surat.namaKepalaDesa || 'H. Tatang Suryana'}</strong></p>
+                                        </div>
+                                        ${getStatusBadgeHTML(p.status)}
+                                    </div>
+
+                                    <!-- Formulir Penjadwalan Nikah («include») -->
+                                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                                        <h4 class="font-heading font-bold text-xs uppercase text-emerald-800">Formulir Penjadwalan Nikah («include» Penjadwalan Nikah)</h4>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                            <div>
+                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Akad *</label>
+                                                <input type="date" id="kuaTgl_${p.id}" value="${p.rencanaTanggal}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu (WIB) *</label>
+                                                <input type="time" id="kuaWaktu_${p.id}" value="${p.rencanaWaktu}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Pelaksanaan *</label>
+                                                <input type="text" id="kuaTempat_${p.id}" value="${p.rencanaTempat}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-slate-700 mb-1">Penghulu Bertugas *</label>
+                                                <select id="kuaPenghulu_${p.id}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                                                    <option value="H. Ahmad Fauzi, S.Ag.">H. Ahmad Fauzi, S.Ag.</option>
+                                                    <option value="Cecep Supriatna, M.Ag.">Cecep Supriatna, M.Ag.</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-end gap-2.5">
+                                        <button type="button" onclick="PendaftaranController.daftarkanDanJadwalkan('${p.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-2">
+                                            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                                            <span>Simpan Jadwal & Daftarkan Nikah</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            </div>
+            `;
+        }
+
+        const PenjadwalanController = {
+            cekKetersediaan(tanggal, waktu) {
+                // cari(jadwal tanggal & waktu)
+                const bentrok = db.jadwal.find(j => j.tanggal === tanggal && j.waktu === waktu);
+                return !bentrok;
+            }
+        };
+
+        const PendaftaranController = {
+            daftarkanDanJadwalkan(idPengajuan) {
+                const tanggal = document.getElementById(`kuaTgl_${idPengajuan}`).value;
+                const waktu = document.getElementById(`kuaWaktu_${idPengajuan}`).value;
+                const tempat = document.getElementById(`kuaTempat_${idPengajuan}`).value.trim();
+                const penghulu = document.getElementById(`kuaPenghulu_${idPengajuan}`).value;
+
+                if (!tanggal || !waktu || !tempat) {
+                    showToast('Harap lengkapi tanggal, waktu, dan tempat pelaksanaan nikah.', 'error');
+                    return;
+                }
+
+                // Sequence Diagram Penjadwalan Nikah: cekKetersediaan(tanggal, waktu)
+                const tersedia = PenjadwalanController.cekKetersediaan(tanggal, waktu);
+                if (!tersedia) {
+                    // alt [jadwal bentrok] -> pesan "Jadwal sudah terisi"
+                    showToast('Jadwal sudah terisi! Tanggal dan jam tersebut bentrok dengan agenda lain. Silakan pilih waktu berbeda.', 'error');
+                    return;
+                }
+
+                // alt [jadwal tersedia] -> simpanJadwal(data) & simpanPendaftaran(id)
+                const noPendaftaran = `KUA-SBG-2026-0${90 + db.pendaftaran.length}`;
+                db.jadwal.push({
+                    idJadwal: 'JDW-' + Date.now(),
+                    idPengajuan,
+                    noPendaftaran,
+                    tanggal,
+                    waktu,
+                    tempat,
+                    penghulu
+                });
+
+                db.pendaftaran.push({
+                    noPendaftaran,
+                    idPengajuan,
+                    tglDaftar: new Date().toISOString().split('T')[0],
+                    status: 'Terdaftar'
+                });
+
+                const p = db.pengajuan.find(item => item.id === idPengajuan);
+                if (p) {
+                    p.status = 'Terdaftar';
+                    kirimNotifikasi('Warga', `Selamat! Pernikahan ${p.pria.nama} & ${p.wanita.nama} telah TERDAFTAR di KUA dengan Nomor ${noPendaftaran}.`);
+                }
+
+                showToast(`Berhasil! Pendaftaran tersimpan dengan No. ${noPendaftaran} (Status: Terdaftar).`);
+                renderWorkspace();
+            }
+        };
+
+        // =====================================================================
+        // 6. VIEW & CONTROLLER: PENCETAKAN BUKTI & JADWAL (Warga & KUA)
+        // =====================================================================
+        function renderPencetakanView(actorRole) {
+            const terdaftarList = db.pengajuan.filter(p => p.status === 'Terdaftar');
+
+            return `
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+                    <h2 class="font-heading font-bold text-base text-slate-900">Pencetakan Bukti Pendaftaran & Jadwal Nikah (${actorRole})</h2>
+                    <p class="text-xs text-slate-500 mb-4">Pilih pasangan berstatus <strong>Terdaftar</strong> untuk menampilkan pratinjau dan mencetak dokumen resmi.</p>
+
+                    ${terdaftarList.length === 0 ? `
+                        <div class="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500">
+                            Belum ada pendaftaran yang dapat dicetak.
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${terdaftarList.map(p => {
+                                const daftar = db.pendaftaran.find(d => d.idPengajuan === p.id) || {};
+                                const jadwal = db.jadwal.find(j => j.idPengajuan === p.id) || {};
+                                return `
+                                <div class="p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 bg-slate-50/40 transition-all flex flex-col justify-between gap-4">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1.5">
+                                            <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-lg">${daftar.noPendaftaran || p.id}</span>
+                                            ${getStatusBadgeHTML(p.status)}
+                                        </div>
+                                        <h3 class="font-heading font-bold text-base text-slate-900">${p.pria.nama} & ${p.wanita.nama}</h3>
+                                        <p class="text-xs text-slate-600 mt-1">Jadwal Akad: <strong>${jadwal.tanggal || p.rencanaTanggal}</strong> • Pukul ${jadwal.waktu || p.rencanaWaktu} WIB</p>
+                                        <p class="text-xs text-slate-500">Tempat: ${jadwal.tempat || p.rencanaTempat}</p>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200">
+                                        <button onclick="PencetakanController.susunBukti('${p.id}')" class="py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                            <i data-lucide="file-check" class="w-3.5 h-3.5"></i>
+                                            <span>Cetak Bukti Daftar</span>
+                                        </button>
+                                        <button onclick="PencetakanController.susunJadwal('${p.id}')" class="py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                                            <span>Cetak Jadwal Nikah</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+
+                <!-- LogCetak Entity Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-heading font-bold text-sm text-slate-900">Riwayat Pencetakan Dokumen (Entitas LogCetak)</h3>
+                            <p class="text-xs text-slate-500">Mencatat waktu cetak setiap kali dokumen resmi dicetak atau diunduh PDF</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase border-b border-slate-200">
+                                    <th class="py-3 px-5">ID Log</th>
+                                    <th class="py-3 px-5">Jenis Dokumen</th>
+                                    <th class="py-3 px-5">No. Pendaftaran</th>
+                                    <th class="py-3 px-5">Waktu Cetak</th>
+                                    <th class="py-3 px-5">Pencetak</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${db.logCetak.map(l => `
+                                    <tr>
+                                        <td class="py-3 px-5 font-semibold text-slate-600">${l.idLog}</td>
+                                        <td class="py-3 px-5 font-bold text-emerald-800">${l.jenisDokumen}</td>
+                                        <td class="py-3 px-5">${l.noPendaftaran}</td>
+                                        <td class="py-3 px-5">${l.waktuCetak}</td>
+                                        <td class="py-3 px-5">${l.pencetak}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        const PencetakanController = {
+            susunBukti(idPengajuan) {
+                const p = db.pengajuan.find(item => item.id === idPengajuan);
+                const daftar = db.pendaftaran.find(d => d.idPengajuan === idPengajuan) || {};
+                const jadwal = db.jadwal.find(j => j.idPengajuan === idPengajuan) || {};
+                if (!p) return;
+
+                currentPrintContext = {
+                    jenisDokumen: 'Bukti Pendaftaran Nikah',
+                    noPendaftaran: daftar.noPendaftaran || p.id
+                };
+
+                document.getElementById('printToolbarTitle').textContent = 'Pratinjau: Bukti Pendaftaran Nikah';
+                document.getElementById('printErrorBanner').classList.add('hidden');
+                document.getElementById('printDocumentArea').innerHTML = `
+                    <div class="border-b-4 border-double border-slate-900 pb-4 mb-6 text-center">
+                        <p class="text-xs font-bold uppercase tracking-widest">Kementerian Agama Republik Indonesia</p>
+                        <h2 class="text-lg font-extrabold uppercase mt-0.5">Kantor Urusan Agama (KUA) Kecamatan Subang</h2>
+                        <p class="text-xs text-slate-600">Jl. Ade Irma Suryani No. 14 Kel. Karanganyar Kec. Subang Kab. Subang</p>
+                    </div>
+                    <div class="text-center mb-6">
+                        <h3 class="text-base font-bold uppercase underline">BUKTI PENDAFTARAN KEHENDAK NIKAH</h3>
+                        <p class="text-xs font-bold text-emerald-800 mt-1">Nomor Pendaftaran: ${daftar.noPendaftaran || '-'}</p>
+                    </div>
+                    <div class="space-y-3 text-xs leading-relaxed">
+                        <p>Dengan ini menerangkan bahwa permohonan kehendak nikah telah resmi tercatat pada sistem Kantor Urusan Agama (KUA) Kecamatan Subang dengan rincian sebagai berikut:</p>
+                        <div class="grid grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div>
+                                <p class="font-bold underline mb-1">CALON SUAMI</p>
+                                <p>Nama: <strong>${p.pria.nama}</strong></p>
+                                <p>NIK: ${p.pria.nik}</p>
+                                <p>TTL: ${p.pria.ttl}</p>
+                            </div>
+                            <div>
+                                <p class="font-bold underline mb-1">CALON ISTRI</p>
+                                <p>Nama: <strong>${p.wanita.nama}</strong></p>
+                                <p>NIK: ${p.wanita.nik}</p>
+                                <p>TTL: ${p.wanita.ttl}</p>
+                            </div>
+                        </div>
+                        <p><strong>Wali Nikah:</strong> ${p.wali.nama} (${p.wali.hubungan})</p>
+                        <p><strong>Tanggal Pendaftaran KUA:</strong> ${daftar.tglDaftar || '-'}</p>
+                        <p><strong>Status Pendaftaran:</strong> TERDAFTAR RESMI</p>
+                    </div>
+                    <div class="mt-10 grid grid-cols-2 gap-8 text-xs text-center">
+                        <div>
+                            <p class="mb-14">Pemohon / Calon Pengantin,</p>
+                            <p class="font-bold underline">${p.pria.nama} & ${p.wanita.nama}</p>
+                        </div>
+                        <div>
+                            <p>Subang, ${new Date().toISOString().split('T')[0]}</p>
+                            <p class="mb-12">Kepala KUA Kecamatan Subang,</p>
+                            <p class="font-bold underline">H. Ahmad Fauzi, S.Ag.</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('printPreviewModal').classList.remove('hidden');
+                lucide.createIcons();
+            },
+
+            susunJadwal(idPengajuan) {
+                const p = db.pengajuan.find(item => item.id === idPengajuan);
+                const daftar = db.pendaftaran.find(d => d.idPengajuan === idPengajuan) || {};
+                const jadwal = db.jadwal.find(j => j.idPengajuan === idPengajuan) || {};
+                if (!p) return;
+
+                currentPrintContext = {
+                    jenisDokumen: 'Jadwal Pelaksanaan Nikah',
+                    noPendaftaran: daftar.noPendaftaran || p.id
+                };
+
+                document.getElementById('printToolbarTitle').textContent = 'Pratinjau: Surat Pemberitahuan Jadwal Nikah';
+                document.getElementById('printErrorBanner').classList.add('hidden');
+                document.getElementById('printDocumentArea').innerHTML = `
+                    <div class="border-b-4 border-double border-slate-900 pb-4 mb-6 text-center">
+                        <p class="text-xs font-bold uppercase tracking-widest">Kementerian Agama Republik Indonesia</p>
+                        <h2 class="text-lg font-extrabold uppercase mt-0.5">Kantor Urusan Agama (KUA) Kecamatan Subang</h2>
+                        <p class="text-xs text-slate-600">Jl. Ade Irma Suryani No. 14 Kel. Karanganyar Kec. Subang Kab. Subang</p>
+                    </div>
+                    <div class="text-center mb-6">
+                        <h3 class="text-base font-bold uppercase underline">JADWAL PELAKSANAAN AKAD NIKAH</h3>
+                        <p class="text-xs font-bold text-slate-600 mt-1">Nomor Pendaftaran: ${daftar.noPendaftaran || '-'}</p>
+                    </div>
+                    <div class="space-y-3 text-xs leading-relaxed">
+                        <p>Berdasarkan penetapan jadwal pelayanan pencatatan nikah pada KUA Kecamatan Subang, pelaksanaan akad nikah dijadwalkan sebagai berikut:</p>
+                        <table class="w-full border border-slate-300 text-left">
+                            <tr class="border-b border-slate-300"><th class="p-2.5 bg-slate-50 w-1/3">Calon Pengantin Pria</th><td class="p-2.5 font-bold">${p.pria.nama}</td></tr>
+                            <tr class="border-b border-slate-300"><th class="p-2.5 bg-slate-50">Calon Pengantin Wanita</th><td class="p-2.5 font-bold">${p.wanita.nama}</td></tr>
+                            <tr class="border-b border-slate-300"><th class="p-2.5 bg-slate-50">Hari / Tanggal Akad</th><td class="p-2.5 font-bold text-emerald-800">${jadwal.tanggal || p.rencanaTanggal}</td></tr>
+                            <tr class="border-b border-slate-300"><th class="p-2.5 bg-slate-50">Waktu Pelaksanaan</th><td class="p-2.5 font-bold">${jadwal.waktu || p.rencanaWaktu} WIB</td></tr>
+                            <tr class="border-b border-slate-300"><th class="p-2.5 bg-slate-50">Tempat / Lokasi Akad</th><td class="p-2.5">${jadwal.tempat || p.rencanaTempat}</td></tr>
+                            <tr><th class="p-2.5 bg-slate-50">Penghulu Bertugas</th><td class="p-2.5 font-bold">${jadwal.penghulu || 'H. Ahmad Fauzi, S.Ag.'}</td></tr>
+                        </table>
+                        <p class="pt-2 text-[11px] text-slate-600">* Calon pengantin, wali nikah, dan 2 orang saksi harap hadir 30 menit sebelum waktu akad nikah dimulai dengan membawa KTP asli.</p>
+                    </div>
+                    <div class="mt-10 flex justify-end text-xs text-center">
+                        <div>
+                            <p>Subang, ${new Date().toISOString().split('T')[0]}</p>
+                            <p class="mb-12">Penghulu / Kepala KUA Kec. Subang,</p>
+                            <p class="font-bold underline">${jadwal.penghulu || 'H. Ahmad Fauzi, S.Ag.'}</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('printPreviewModal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+        };
+
+        function openPrintLaporan(jenis, periode, total) {
+            currentPrintContext = {
+                jenisDokumen: `Laporan Pernikahan ${jenis} (${periode})`,
+                noPendaftaran: `LAP-DS-KRA-${periode.replace('/', '-')}`
+            };
+            document.getElementById('printToolbarTitle').textContent = `Pratinjau: Laporan Pernikahan ${jenis}`;
+            document.getElementById('printErrorBanner').classList.add('hidden');
+            document.getElementById('printDocumentArea').innerHTML = `
+                <div class="border-b-4 border-double border-slate-900 pb-4 mb-6 text-center">
+                    <p class="text-xs font-bold uppercase">Pemerintah Kabupaten Subang • Kecamatan Subang</p>
+                    <h2 class="text-lg font-extrabold uppercase mt-0.5">Kantor Kepala Desa Karanganyar</h2>
+                    <p class="text-xs text-slate-600">Laporan Rekapitulasi Peristiwa Pengurusan Pernikahan</p>
+                </div>
+                <div class="text-center mb-6">
+                    <h3 class="text-base font-bold uppercase underline">LAPORAN PERNIKAHAN ${jenis.toUpperCase()}</h3>
+                    <p class="text-xs text-slate-600 mt-1">Periode: ${periode} • Total Tercatat: ${total} Pengajuan</p>
+                </div>
+                <p class="text-xs leading-relaxed mb-6">Rekapitulasi data pengurusan surat pengantar nikah warga Desa Karanganyar pada periode <strong>${periode}</strong> tercatat sebanyak <strong>${total} peristiwa</strong>.</p>
+                <div class="mt-10 flex justify-end text-xs text-center">
+                    <div>
+                        <p>Karanganyar, ${new Date().toISOString().split('T')[0]}</p>
+                        <p class="mb-12">Pegawai Pelayanan Desa,</p>
+                        <p class="font-bold underline">${currentSession.nama}</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('printPreviewModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function executePrintDocument(isSuccess) {
+            const errBanner = document.getElementById('printErrorBanner');
+            // Sequence Diagram alt [pencetakan gagal]
+            if (!isSuccess) {
+                errBanner.classList.remove('hidden');
+                showToast('Dokumen gagal dicetak', 'error');
+                return;
+            }
+
+            // alt [pencetakan berhasil] -> par: kirimKePrinter() / buatPDF() & catatWaktuCetak()
+            errBanner.classList.add('hidden');
+            if (currentPrintContext) {
+                const now = new Date();
+                const waktuCetak = `${now.toISOString().split('T')[0]} ${now.toTimeString().slice(0, 5)}`;
+                db.logCetak.unshift({
+                    idLog: 'LOG-' + String(db.logCetak.length + 1).padStart(3, '0'),
+                    jenisDokumen: currentPrintContext.jenisDokumen,
+                    noPendaftaran: currentPrintContext.noPendaftaran,
+                    waktuCetak,
+                    pencetak: `${currentSession.nama} (${currentSession.role})`
+                });
+                saveDB();
+                if (activeSubView === 'warga_cetak' || activeSubView === 'kua_cetak') {
+                    renderWorkspace();
+                }
+            }
+
+            showToast('Dokumen berhasil dicetak & waktu cetak tercatat di LogCetak.');
+            window.print();
+        }
+
+        function closePrintPreviewModal() {
+            document.getElementById('printPreviewModal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // G. INITIALIZE APPLICATION ON WINDOW LOAD
+        // =====================================================================
+        window.onload = function() {
+            initDB();
+            const savedSession = sessionStorage.getItem('si_nikah_session');
+            if (savedSession) {
+                currentSession = JSON.parse(savedSession);
+                AuthController.showDashboardByRole(currentSession);
+            }
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
