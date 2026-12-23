@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congratulations — Keepsake Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Caveat:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen Confetti & Sparkle Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Ambient Petals / Stars Layer -->
+  <div id="ambient-particles" aria-hidden="true"></div>
+
+  <!-- Top Editorial Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="nav-inner">
+      <a href="#hero" class="brand-script" id="nav-brand">For My Dearest</a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#hero">Home</a>
+        <a href="#gift-section">The Gift</a>
+        <a href="#music-section">Our Song</a>
+        <a href="#scrapbook-section">Memories</a>
+        <a href="#letter-section">Wishes</a>
+      </nav>
+      <button class="nav-cta" id="quick-music-btn" type="button" aria-label="Putar Lagu">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="quick-music-label">PLAY SONG</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section class="hero-section reveal-section" id="hero">
+      <div class="hero-vignette"></div>
+      <div class="hero-constellation" aria-hidden="true">
+        <svg viewBox="0 0 800 400" class="constellation-svg">
+          <polyline points="80,120 190,75 310,145 440,60 580,130 710,85" class="constellation-line" />
+          <circle cx="80" cy="120" r="3" class="constellation-star" />
+          <circle cx="190" cy="75" r="4" class="constellation-star" />
+          <circle cx="310" cy="145" r="3" class="constellation-star" />
+          <circle cx="440" cy="60" r="4.5" class="constellation-star" />
+          <circle cx="580" cy="130" r="3" class="constellation-star" />
+          <circle cx="710" cy="85" r="4" class="constellation-star" />
+        </svg>
+      </div>
+
+      <div class="hero-content">
+        <p class="hero-kicker animate-float-slow">
+          <span class="star-ornament">✦</span> A CELEBRATION KEEPSAKE FOR YOU <span class="star-ornament">✦</span>
+        </p>
+        <h1 class="hero-title" id="hero-title">Congratulations</h1>
+        <p class="hero-subtitle" id="hero-subtitle">
+          Untuk <span id="sibling-name-hero">Adek Tersayang</span> — hari ini kita merayakan pencapaian
+          hebatmu, kerja kerasmu, dan setiap langkah indah menuju mimpimu.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#gift-section" class="btn-outline-luxury">BUKA HADIAHMU</a>
+          <button type="button" class="btn-solid-burgundy" id="hero-play-btn">
+            PUTAR LAGU KESUKAANMU
+          </button>
+        </div>
+
+        <!-- Mini floating postage-stamp teaser -->
+        <div class="hero-stamp-badge tilt-card" data-tilt>
+          <div class="stamp-perforation">
+            <div class="stamp-inner">
+              <span class="stamp-date" id="hero-date-badge">18 DEC</span>
+              <span class="stamp-heart">♥</span>
+              <span class="stamp-age" id="hero-age-badge">PROUD OF YOU</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#gift-section" class="scroll-cue" aria-label="Scroll ke bawah">
+        <span>SCROLL</span>
+        <div class="scroll-line"></div>
+      </a>
+    </section>
+
+    <!-- 2. INTERACTIVE LUXURY GIFT BOX SECTION (Replaces Cake) -->
+    <section class="gift-section reveal-section" id="gift-section">
+      <div class="section-header">
+        <p class="section-eyebrow">CHAPTER 01 · A SPECIAL GIFT</p>
+        <h2 class="section-title-script">Unbox Your Celebration</h2>
+        <p class="section-desc">
+          Sebuah hadiah kecil untuk merayakan momen spesialmu — klik kotak kadonya atau tekan tombol di bawah.
+        </p>
+      </div>
+
+      <div class="gift-stage">
+        <!-- Ambient Warm Golden Glow -->
+        <div class="gift-aura" id="gift-aura"></div>
+
+        <!-- Luxury Velvet & Satin Gift Box on Porcelain Stand -->
+        <div class="gift-pedestal-wrap" id="gift-interactive">
+          <div class="gift-container" id="gift-container" role="button" tabindex="0" aria-label="Buka kotak kado">
+            <!-- Emerging Celebration Keepsake (Trophy + Golden Stars) -->
+            <div class="gift-keepsake" id="gift-keepsake" aria-hidden="true">
+              <div class="keepsake-sparkles">
+                <span class="k-star s1">✦</span>
+                <span class="k-star s2">✧</span>
+                <span class="k-star s3">✦</span>
+                <span class="k-star s4">✧</span>
+              </div>
+              <div class="keepsake-medallion">
+                <div class="medallion-ring">
+                  <span class="medallion-crown">♛</span>
+                  <span class="medallion-text">CONGRATS!</span>
+                  <span class="medallion-sub">SO PROUD OF YOU</span>
+                </div>
+              </div>
+              <div class="keepsake-stem"></div>
+            </div>
+
+            <!-- Gift Box Lid with Satin Ribbon & Sculpted Bow -->
+            <div class="gift-lid" id="gift-lid">
+              <div class="lid-bow">
+                <span class="bow-loop left"></span>
+                <span class="bow-loop right"></span>
+                <span class="bow-tail left"></span>
+                <span class="bow-tail right"></span>
+                <span class="bow-knot"></span>
+              </div>
+              <div class="lid-top">
+                <div class="lid-ribbon-h"></div>
+              </div>
+              <div class="lid-rim">
+                <div class="lid-ribbon-v"></div>
+              </div>
+            </div>
+
+            <!-- Gift Box Base (Rich Oxblood Velvet + Satin Ribbon + Gold Plaque) -->
+            <div class="gift-base">
+              <div class="gift-ribbon-v"></div>
+              <div class="gift-ribbon-h"></div>
+              <div class="gift-plaque">
+                <span id="gift-plaque-text">For Adek ♥</span>
+              </div>
+            </div>
+
+            <!-- Porcelain & Gold Display Stand -->
+            <div class="cake-stand">
+              <div class="stand-plate"></div>
+              <div class="stand-stem"></div>
+              <div class="stand-base"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Gift Controls -->
+        <div class="cake-controls">
+          <button type="button" class="btn-solid-burgundy" id="open-gift-btn">
+            Buka Kado
+          </button>
+          <button type="button" class="btn-outline-luxury" id="celebrate-btn">
+            Rayakan! ✨
+          </button>
+          <button type="button" class="btn-ghost-cream" id="reset-gift-btn" hidden>
+            Tutup Kado
+          </button>
+        </div>
+        <p class="cake-status-msg" id="gift-status-msg">
+          Kado spesial siap dibuka — klik "Buka Kado" untuk melihat kejutannya!
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. FAVORITE SONG VINYL PLAYER SECTION -->
+    <section class="music-section reveal-section" id="music-section">
+      <div class="section-header">
+        <p class="section-eyebrow">CHAPTER 02 · OUR FAVORITE SONGS</p>
+        <h2 class="section-title-script">Soundtrack of Your Day</h2>
+        <p class="section-desc">
+          Putar lagu favoritmu sambil membaca setiap halaman kenangan di bawah ini.
+        </p>
+      </div>
+
+      <div class="vinyl-card tilt-card" data-tilt>
+        <div class="vinyl-card-left">
+          <div class="turntable">
+            <div class="vinyl-record" id="vinyl-record">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-label">
+                <span class="vinyl-label-title" id="vinyl-label-title">ONE OF THE</span>
+                <span class="vinyl-label-heart">♥</span>
+                <span class="vinyl-spindle"></span>
+              </div>
+            </div>
+            <div class="tonearm" id="tonearm">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-rod"></div>
+              <div class="tonearm-head"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vinyl-card-right">
+          <div class="track-badge">NOW PLAYING · CELEBRATION EDITION</div>
+          <h3 class="track-title" id="track-title">One of the Girls</h3>
+          <p class="track-artist" id="track-artist">The Weeknd, JENNIE &amp; Lily-Rose Depp</p>
+
+          <!-- Audio Progress Bar -->
+          <div class="audio-progress-wrap">
+            <span class="time-text" id="current-time">0:00</span>
+            <input
+              type="range"
+              id="seek-bar"
+              class="seek-bar"
+              value="0"
+              min="0"
+              max="100"
+              aria-label="Durasi lagu"
+            />
+            <span class="time-text" id="total-time">0:00</span>
+          </div>
+
+          <!-- Controls -->
+          <div class="player-controls">
+            <button type="button" class="player-btn" id="prev-track-btn" title="Lagu Sebelumnya">⏮</button>
+            <button type="button" class="player-btn player-btn-main" id="play-pause-btn" title="Putar / Jeda">
+              ▶
+            </button>
+            <button type="button" class="player-btn" id="next-track-btn" title="Lagu Berikutnya">⏭</button>
+          </div>
+
+          <!-- Tracklist -->
+          <ul class="tracklist" id="tracklist"></ul>
+
+          <div class="player-extras">
+            <!-- Upload / Test Own MP3 directly in browser -->
+            <label class="custom-audio-upload" for="custom-audio-input">
+              <span>Unggah file lagu (.mp3 / .wav)</span>
+              <input type="file" id="custom-audio-input" accept="audio/*" hidden />
+            </label>
+            <a
+              id="youtube-song-link"
+              href="https://www.youtube.com/results?search_query=One+of+the+Girls+The+Weeknd+Jennie+Lily-Rose+Depp"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="external-song-link"
+            >
+              Putar versi original di YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden HTML5 Audio Element -->
+      <audio id="bg-audio" preload="metadata"></audio>
+    </section>
+
+    <!-- 4. SCRAPBOOK & KEEPSAKE SPREADS (Jennie BLACKPINK + Mingyu & Taehyung Muses) -->
+    <section class="scrapbook-section reveal-section" id="scrapbook-section">
+      <div class="section-header">
+        <p class="section-eyebrow">CHAPTER 03 · PAGES OF YOU</p>
+        <h2 class="section-title-script">Keepsake Scrapbook</h2>
+        <p class="section-desc">
+          Potongan kalender, foto Jennie BLACKPINK, muse favoritmu, dan hal-hal kecil yang bikin kamu bersinar.
+        </p>
+      </div>
+
+      <div class="scrapbook-grid">
+        <!-- Card A: Calendar with Red Heart -->
+        <article class="scrap-card calendar-card tilt-card" data-tilt>
+          <div class="paperclip" aria-hidden="true"></div>
+          <div class="lined-paper">
+            <div class="cal-header">
+              <span class="cal-month" id="cal-month">December</span>
+              <span class="cal-year" id="cal-year">2026</span>
+            </div>
+            <div class="cal-weekdays">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div class="cal-days" id="cal-days"></div>
+            <p class="cal-caption">Hari spesial yang patut dirayakan ♥</p>
+          </div>
+        </article>
+
+        <!-- Card B: Perforated Postage-Stamp Photo Frame (Jennie BLACKPINK) -->
+        <article class="scrap-card stamp-photo-card tilt-card" data-tilt>
+          <div class="cherry-sticker" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="54" height="54">
+              <defs>
+                <radialGradient id="cherryGrad" cx="35%" cy="30%" r="65%">
+                  <stop offset="0%" stop-color="#ff6b7a" />
+                  <stop offset="48%" stop-color="#c41024" />
+                  <stop offset="100%" stop-color="#5c020c" />
+                </radialGradient>
+              </defs>
+              <path d="M22 36 C24 22, 32 14, 38 8" fill="none" stroke="#4f6d2a" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M44 38 C42 24, 39 15, 38 8" fill="none" stroke="#4f6d2a" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M38 8 C46 5, 53 9, 50 15 C45 17, 40 13, 38 8 Z" fill="#5e7f34" />
+              <circle cx="21" cy="43" r="12" fill="url(#cherryGrad)" />
+              <ellipse cx="17" cy="39" rx="3.2" ry="1.8" transform="rotate(-25 17 39)" fill="rgba(255,255,255,0.55)" />
+              <circle cx="44" cy="45" r="12" fill="url(#cherryGrad)" />
+              <ellipse cx="40" cy="41" rx="3.2" ry="1.8" transform="rotate(-25 40 41)" fill="rgba(255,255,255,0.55)" />
+            </svg>
+          </div>
+          <div class="postage-frame">
+            <div class="postage-inner">
+              <div class="photo-slot" id="photo-slot-1" title="Klik untuk ganti foto">
+                <img src="assets/jennie-1.jpg" alt="Jennie BLACKPINK" class="memory-img" id="memory-img-1" />
+                <div class="photo-placeholder" id="photo-ph-1" style="display: none">
+                  <span class="ph-title">Your Icon</span>
+                  <span class="ph-sub">Klik untuk unggah foto</span>
+                </div>
+              </div>
+              <p class="handwritten-note">jennie (blackpink) · effortless icon in crimson</p>
+            </div>
+          </div>
+          <input type="file" id="upload-photo-1" accept="image/*" hidden />
+        </article>
+
+        <!-- Card C: Scalloped Polaroid Strip & "Things I'm Proud Of" List -->
+        <article class="scrap-card zine-list-card tilt-card" data-tilt>
+          <div class="lace-border" aria-hidden="true"></div>
+          <h3 class="zine-heading">Reasons To Celebrate You</h3>
+          <ol class="love-list" id="love-list">
+            <li><span>01</span> Dedikasi dan kerja kerasmu yang akhirnya berbuah manis.</li>
+            <li><span>02</span> Keberanianmu untuk terus melangkah dan mencoba hal baru.</li>
+            <li><span>03</span> Energi positifmu yang selalu bikin orang di sekitar ikut bahagia.</li>
+            <li><span>04</span> Selera estetik dan playlist-mu yang selalu top tier (Jennie, Mingyu &amp; V approved!).</li>
+          </ol>
+          <div class="blossom-sticker" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <g fill="#fffaf3" stroke="#e6d7c5" stroke-width="1">
+                <ellipse cx="32" cy="15" rx="9" ry="13" />
+                <ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(72 32 32)" />
+                <ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(144 32 32)" />
+                <ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(216 32 32)" />
+                <ellipse cx="32" cy="15" rx="9" ry="13" transform="rotate(288 32 32)" />
+              </g>
+              <circle cx="32" cy="32" r="6.5" fill="#e0b85c" />
+            </svg>
+          </div>
+        </article>
+
+        <!-- Card D: Film Strip Collage (Jennie BLACKPINK) -->
+        <article class="scrap-card filmstrip-card tilt-card" data-tilt>
+          <div class="film-strip">
+            <div class="film-holes top"></div>
+            <div class="film-frames">
+              <div class="film-frame" data-photo="2" title="Klik untuk ganti foto">
+                <img src="assets/jennie-2.jpg" alt="Jennie BLACKPINK 2" class="memory-img" id="memory-img-2" />
+                <div class="film-ph" id="photo-ph-2" style="display: none">📷 Foto 1</div>
+              </div>
+              <div class="film-frame" data-photo="3" title="Klik untuk ganti foto">
+                <img src="assets/jennie-3.jpg" alt="Jennie BLACKPINK 3" class="memory-img" id="memory-img-3" />
+                <div class="film-ph" id="photo-ph-3" style="display: none">📷 Foto 2</div>
+              </div>
+              <div class="film-frame" data-photo="4" title="Klik untuk ganti foto">
+                <img src="assets/jennie-4.jpg" alt="Jennie BLACKPINK 4" class="memory-img" id="memory-img-4" />
+                <div class="film-ph" id="photo-ph-4" style="display: none">📷 Foto 3</div>
+              </div>
+            </div>
+            <div class="film-holes bottom"></div>
+          </div>
+          <p class="film-caption">Jennie (BLACKPINK) · klik frame mana saja jika ingin ganti foto</p>
+          <input type="file" id="upload-photo-2" accept="image/*" hidden />
+          <input type="file" id="upload-photo-3" accept="image/*" hidden />
+          <input type="file" id="upload-photo-4" accept="image/*" hidden />
+        </article>
+
+        <!-- Card E: Favorite Muses — Mingyu (SEVENTEEN) & Taehyung (BTS) -->
+        <article class="scrap-card muse-card tilt-card" data-tilt>
+          <div class="muse-polaroid">
+            <div class="muse-tape" aria-hidden="true"></div>
+            <div class="muse-badge">FAVORITE MUSES ✦</div>
+            <div class="muse-duo-grid">
+              <div class="muse-item">
+                <div class="muse-photo-wrap" id="photo-slot-5" title="Klik untuk ganti foto Mingyu">
+                  <img src="assets/mingyu.jpg" alt="Mingyu SEVENTEEN" class="memory-img" id="memory-img-5" />
+                </div>
+                <h3 class="muse-name">Mingyu · SEVENTEEN</h3>
+              </div>
+              <div class="muse-item">
+                <div class="muse-photo-wrap" id="photo-slot-6" title="Klik untuk ganti foto Taehyung">
+                  <img src="assets/taehyung.jpg" alt="Taehyung BTS" class="memory-img" id="memory-img-6" />
+                </div>
+                <h3 class="muse-name">Taehyung · BTS</h3>
+              </div>
+            </div>
+            <div class="muse-meta">
+              <p class="muse-quote">“Your favorite muses cheering on your golden milestone ♥”</p>
+            </div>
+          </div>
+          <input type="file" id="upload-photo-5" accept="image/*" hidden />
+          <input type="file" id="upload-photo-6" accept="image/*" hidden />
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE CELEBRATION LETTER / ENVELOPE -->
+    <section class="letter-section reveal-section" id="letter-section">
+      <div class="section-header">
+        <p class="section-eyebrow">CHAPTER 04 · A NOTE FOR YOU</p>
+        <h2 class="section-title-script">Open Your Letter</h2>
+      </div>
+
+      <div class="envelope-stage">
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Buka surat ucapan selamat">
+          <div class="envelope-back"></div>
+          <div class="letter-paper" id="letter-paper">
+            <p class="letter-salutation" id="letter-salutation">Dear Adek,</p>
+            <p class="letter-body" id="letter-body">
+              Selamat atas pencapaian luar biasamu! Aku bangga banget lihat usaha, ketekunan,
+              dan semangatmu sampai bisa ada di titik ini. Semoga momen ini jadi awal dari
+              banyak hal indah, rezeki yang lancar, dan kebahagiaan yang nggak ada habisnya.
+              Keep shining, we're always rooting for you!
+            </p>
+            <p class="letter-sign" id="letter-sign">With all my love,<br />Kakakmu ♥</p>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">♥</div>
+        </div>
+        <p class="envelope-hint" id="envelope-hint">Klik amplop untuk membuka surat</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. LUXURY SATIN RIBBON FOOTER -->
+  <footer class="satin-footer reveal-section">
+    <div class="satin-ribbon-banner">
+      <div class="satin-sheen"></div>
+      <div class="footer-bow" aria-hidden="true">
+        <span class="f-loop left"></span>
+        <span class="f-loop right"></span>
+        <span class="f-tail left"></span>
+        <span class="f-tail right"></span>
+        <span class="f-knot"></span>
+      </div>
+    </div>
+    <div class="footer-content">
+      <p class="footer-script">Congratulations, Always.</p>
+      <p class="footer-dedication" id="footer-dedication">
+        one milestone celebrated; a lifetime of cheering for you...
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
